@@ -16,3 +16,7 @@ Consulte [achados, evidências e recuperação](revisao-tunel.md).
 Criados roteiro, apresentação e declaração de IA. A equipe deve registrar a evolução dentro da janela oficial e as evidências da chamada autorizada.
 
 A saudação explícita de IA foi reforçada no prompt local. A equipe deve copiá-la para o agente e verificar a fala em chamada consentida.
+
+## Correção da declaração de origem
+
+A declaração anterior dizia que a base havia sido desenvolvida durante o evento. O histórico registra preparação anterior ao kickoff. README e declaração foram corrigidos para refletir o trabalho prévio e o uso de Codex.
