@@ -45,3 +45,7 @@ app contém configuração, banco, validação, autenticação e rotas. scripts 
 Siga integrations/callin_setup.md. Configure a URL HTTPS pública autorizada e as ferramentas HTTP no painel. A API key da Callin é separada das credenciais locais. A consulta de leitura da plataforma está em app/callin_client.py.
 
 O laboratório exige revisão antes de exposição pública. Consulte docs/architecture.md para limites de autenticação, privacidade e confirmação.
+
+## Entrega do hackathon
+
+Consulte docs/ENTREGA.md, docs/DECLARACAO-IA.md, docs/apresentacao.md e docs/roteiro-video.md. A demonstração real e o vídeo aguardam validação na Callin.

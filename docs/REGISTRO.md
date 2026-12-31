@@ -10,3 +10,9 @@
 ## Revisão do túnel
 
 Consulte [achados, evidências e recuperação](revisao-tunel.md).
+
+## Preparação da entrega
+
+Criados roteiro, apresentação e declaração de IA. A equipe deve registrar a evolução dentro da janela oficial e as evidências da chamada autorizada.
+
+A saudação explícita de IA foi reforçada no prompt local. A equipe deve copiá-la para o agente e verificar a fala em chamada consentida.
