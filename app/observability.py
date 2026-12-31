@@ -61,3 +61,8 @@ async def post_call(request: Request):
                             (fingerprint,))
         duplicate = result.rowcount == 0
     return {"ok": True, "duplicate": duplicate}
+
+
+@router.get("/dashboard/assets/motion.js", include_in_schema=False)
+def motion_script():
+    return FileResponse(ASSETS / "motion.js", media_type="text/javascript", headers=HEADERS)

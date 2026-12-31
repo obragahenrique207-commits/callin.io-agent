@@ -45,3 +45,11 @@ Codex concluiu as alterações parciais de interface existentes usando HTML, CSS
 
 Edge via Playwright, SQLite temporário e dados fictícios. Sem excesso horizontal em 320, 360, 768 e 1366 px no início, painel antes e após autenticação e quadro antes e após login. Link telefônico presente com número fictício. Em 360 px, conflito 409 simulado, nova tentativa, atribuição, resolução e saída passaram. Evidência local de usabilidade e recuperação. Faltam chamada consentida com apresentação da IA, medição de carga e aparelho físico.
 Suíte local · 15 passed, 1 warning in 10.27s
+
+## Interface de voz e operação · preparação pré-evento com Codex (GPT-6)
+
+Evolução do front-end existente em JavaScript, HTML, SVG e CSS, sem biblioteca nova. FastAPI entrega um arquivo estático adicional. Ver [mapa](code_map.md#interface-atual--navegação-e-movimento). Declarar a preparação e a assistência de IA na entrega.
+
+Os atalhos herdavam o estilo padrão de links e não tinham espaçamento interno. A aba Acesso rápido permite conferir a correção. O link geral do terceiro passo filtrava protocolos atribuídos. Agora só o atalho da fila aplica o filtro. Uma falha ao assumir mantinha os botões bloqueados. A interface recupera os controles, exibe a falha e permite nova tentativa. Em disputa real, atualizar o quadro e conferir o responsável. A chamada e as regras do agente permanecem independentes dessas ações.
+
+Evidências de usabilidade e recuperação local com Edge e Playwright, servidor temporário, SQLite descartável e dados fictícios. Sem excesso horizontal da página em 320, 390, 768, 1024, 1280 e 1440 px no início, atalhos, painel e Kanban, incluindo telas autenticadas. Alternância PT/IT/EN no início. Erro 409 simulado, nova tentativa, atribuição, resolução confirmada no banco e saída. Fila sem responsável removeu o cartão assumido. Movimento reduzido apresentou zero animações ativas nos atalhos. Pytest com 15 aprovações e um aviso. Limites da evidência incluem aparelho físico, carga real e ligação consentida com identificação da IA, ainda pendentes.

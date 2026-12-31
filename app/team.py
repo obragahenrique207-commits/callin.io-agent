@@ -113,7 +113,7 @@ def page(title, content, active="home"):
 
     return HTMLResponse(f"""<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1"><title>{title} · CallSafe Desk</title>
-    <link rel="stylesheet" href="/dashboard/assets/style.css"><script src="/team/board.js" defer></script></head>
+    <link rel="stylesheet" href="/dashboard/assets/style.css"><script src="/team/board.js" defer></script><script src="/dashboard/assets/motion.js" defer></script></head>
     <body data-page="{active}"><div class="shell"><aside class="sidebar" aria-label="Barra lateral">
     <a href="/" class="brand"><span class="mark" aria-hidden="true">
       <svg viewBox="0 0 32 32" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -167,7 +167,7 @@ def home():
     <section class="home-grid" aria-label="Módulos e orientações">
       <article class="guide-card" data-step="01"><span class="guide-step">01</span><h3>Identifique o serviço</h3><p>Informe se o problema afeta a rede, VPN, Microsoft 365 ou ERP.</p></article>
       <article class="guide-card" data-step="02"><span class="guide-step">02</span><h3>Descreva o impacto</h3><p>Diga quem foi afetado e o que parou de funcionar. Evite compartilhar senhas.</p></article>
-      <article class="guide-card" data-step="03"><span class="guide-step">03</span><h3>Confirme e acompanhe</h3><p>Revise o resumo com a IA e acompanhe o protocolo no <a href="/kanban?unassigned=1">Kanban</a> ou no <a href="/dashboard">Monitoramento</a>.</p></article>
+      <article class="guide-card" data-step="03"><span class="guide-step">03</span><h3>Confirme e acompanhe</h3><p>Revise o resumo com a IA e acompanhe o protocolo no <a href="/kanban">Kanban</a> ou no <a href="/dashboard">Monitoramento</a>.</p></article>
     </section>""", active="home")
 
 
