@@ -60,4 +60,4 @@ Abra http://127.0.0.1:8000/dashboard após iniciar a API. Consulte [operação](
 
 ## Início e equipe
 
-Abra http://127.0.0.1:8000/ para acessar o discador e /kanban para assumir chamados. Consulte [cadastro, telefone e operação](docs/kanban.md).
+Abra http://127.0.0.1:8000/ para acessar o console unificado do CallSafe Desk, com navegação integrada entre **Início & Voz** (`/`), **Monitoramento** (`/dashboard`) e **Quadro Kanban** (`/kanban`), todos servidos sob o mesmo layout e folha de estilo (`/dashboard/assets/style.css`, também espelhada em `/team/style.css`) e com alternância de idioma (`PT`, `EN`, `IT`) via parâmetro `lang`. Em `app/team.py`, apenas a casca HTML compartilhada (`page`, `home`, `board`) e o endpoint de estilo (`/team/style.css`) foram ajustados para unificar a interface; autenticação, tokens, banco e regras de negócio permanecem inalterados. Consulte [cadastro, telefone e operação](docs/kanban.md).

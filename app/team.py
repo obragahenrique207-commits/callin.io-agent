@@ -107,45 +107,100 @@ def move(protocol: str, change: Move, name: str = Depends(operator)):
     return {"ok": True}
 
 
-def page(title, content):
-    return HTMLResponse(f"""<!doctype html><html lang="pt-BR"><meta charset="utf-8">
+def page(title, content, active="home"):
+    def nav_cls(item):
+        return "nav-link active" if active == item else "nav-link"
+
+    return HTMLResponse(f"""<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1"><title>{title} · CallSafe Desk</title>
-    <link rel="stylesheet" href="/team/style.css"><header><b><svg width="27" height="30" viewBox="0 0 32 32" fill="none" stroke="#51bdff" stroke-width="2" aria-hidden="true"><path d="M16 2 4 7v8q0 11 12 15 12-4 12-15V7Z M8 16h5l2-5 3 10 2-5h4"/></svg>CallSafe Desk</b><nav aria-label="Principal"><a href="/">Início</a>
-    <a href="/dashboard">Dashboard</a><a href="/kanban">Kanban</a></nav></header><main>{content}</main></html>""", headers=HEADERS)
+    <link rel="stylesheet" href="/dashboard/assets/style.css"><script src="/team/board.js" defer></script></head>
+    <body data-page="{active}"><div class="shell"><aside class="sidebar" aria-label="Barra lateral">
+    <a href="/" class="brand"><span class="mark" aria-hidden="true">
+      <svg viewBox="0 0 32 32" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M16 3L5 7.5v7.5c0 7.1 4.7 13.5 11 15 6.3-1.5 11-7.9 11-15V7.5L16 3z"/>
+        <path d="M11 16h2l1.5-3.5 3 7 1.5-3.5h2"/>
+      </svg></span>
+      <div class="brand-text"><strong>CallSafe Desk</strong><small>Suporte por voz • Callin.io</small></div></a>
+    <div class="navlabel">SISTEMA CALLSAFE</div>
+    <nav aria-label="Navegação principal" id="sidebar-nav">
+      <a href="/" class="{nav_cls('home')}" data-nav="home">
+        <svg class="nav-icon" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 9.5L10 4l6.5 5.5V16a1 1 0 0 1-1 1h-3.5v-4.5h-4V17H4.5a1 1 0 0 1-1-1V9.5z"/></svg>
+        <span>Início &amp; Voz</span></a>
+      <a href="/dashboard" class="{nav_cls('dashboard')}" data-nav="dashboard">
+        <svg class="nav-icon" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="11" y="3" width="6" height="6" rx="1.5"/><rect x="3" y="11" width="6" height="6" rx="1.5"/><rect x="11" y="11" width="6" height="6" rx="1.5"/></svg>
+        <span>Monitoramento</span></a>
+      <a href="/kanban" class="{nav_cls('kanban')}" data-nav="kanban">
+        <svg class="nav-icon" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="4" height="12" rx="1"/><rect x="8" y="4" width="4" height="9" rx="1"/><rect x="13" y="4" width="4" height="11" rx="1"/></svg>
+        <span>Quadro Kanban</span></a>
+    </nav>
+    <div class="sidefoot"><a href="/" class="side-cta" id="side-voice-cta">Atendimento por voz →</a>
+    <div class="env-pill"><span class="dot" aria-hidden="true"></span><span>Ambiente local seguro</span></div>
+    <p class="sidefoot-note">Console único de atendimento, triagem e operação.</p></div>
+    </aside><main>{content}</main></div></body></html>""", headers=HEADERS)
 
 
 @router.get("/")
 def home():
     number = settings().agent_phone
-    action = (f'<a class="cta" href="tel:{escape(number)}">Ligar para o agente ↗</a> <span>{escape(number)}</span>'
-              if re.fullmatch(r"\+[1-9]\d{6,14}", number, re.ASCII) else '<strong class="offline">Telefone de atendimento ainda indisponível.</strong>')
-    return page("Suporte", f"""<section class="hero"><div><small>SUPORTE POR VOZ · CALLIN.IO</small>
-    <h1>Como podemos<br>ajudar você?</h1><p>Conte à nossa IA o que aconteceu. Ela consulta o serviço e pede sua confirmação antes de abrir um chamado.</p>{action}</div>
-    <svg viewBox="0 0 420 310" aria-hidden="true" fill="none" stroke="#77cdff">
-    <circle cx="210" cy="155" r="150" opacity=".16"/><circle cx="210" cy="155" r="117" opacity=".3"/>
-    <circle cx="210" cy="155" r="82" fill="#0564cd" stroke="#59bcff"/>
+    action = (f'<div class="hero-actions"><a class="cta" id="call-cta" href="tel:{escape(number)}">Ligar para o agente · {escape(number)}</a>'
+              f'<a class="cta-secondary" id="open-kanban-cta" href="/kanban">Abrir quadro Kanban</a>'
+              f'<a class="cta-secondary" id="open-dash-cta" href="/dashboard">Ver monitoramento</a></div>'
+              if re.fullmatch(r"\+[1-9]\d{6,14}", number, re.ASCII)
+              else '<p class="hero-unavailable" id="phone-unavailable">Telefone de atendimento ainda indisponível.</p>'
+                   '<div class="hero-actions"><a class="cta" id="open-kanban-cta" href="/kanban">Abrir quadro Kanban</a>'
+                   '<a class="cta-secondary" id="open-dash-cta" href="/dashboard">Ver monitoramento</a></div>')
+    return page("Suporte", f"""<header class="page-header"><div class="header-copy">
+    <div class="eyebrow" id="home-eyebrow">OPERAÇÕES / ATENDIMENTO POR VOZ</div>
+    <h1 id="home-title">Central CallSafe Desk</h1>
+    <p class="subtitle" id="home-subtitle">Canal unificado de suporte por voz, monitoramento e resposta rápida a incidentes.</p></div>
+    <div class="header-actions"><div id="lang-switch" class="lang-switch" role="group" aria-label="Idioma / Language">
+    <button type="button" class="lang-btn is-active" data-lang="pt">PT</button>
+    <button type="button" class="lang-btn" data-lang="en">EN</button>
+    <button type="button" class="lang-btn" data-lang="it">IT</button></div></div></header>
+    <section class="hero"><div><span class="hero-badge" id="hero-badge">SUPORTE POR VOZ · CALLIN.IO</span>
+    <h2 id="hero-heading">Como podemos ajudar você?</h2><p id="hero-copy">Conte à nossa IA o que aconteceu. Ela consulta o serviço e pede sua confirmação antes de abrir um chamado.</p>{action}</div>
+    <svg class="hero-art" viewBox="0 0 420 310" aria-hidden="true" fill="none" stroke="#38bdf8">
+    <circle cx="210" cy="155" r="150" opacity=".22"/><circle cx="210" cy="155" r="117" opacity=".38"/>
+    <circle cx="210" cy="155" r="82" fill="#0099ff" stroke="#7dd3fc"/>
     <path stroke-width="6" stroke-linecap="round" d="M12 151v8m13-20v32m13-46v60m13-94v128m13-88v48m13-34v20m13-52v84m13-109v134m13-83v32 M304 139v32m13-74v116m13-89v62m13-40v18m13-37v56m13-87v118m13-86v54m13-40v26m13-17v8"/>
     <path stroke="white" stroke-width="7" stroke-linecap="round" d="M166 146v18m15-34v50m15-70v90m15-67v44m15-60v76m15-56v36m15-26v16"/></svg></section>
-    <h2 class="guide">Antes de ligar</h2><div class="steps">
-    <article><small>01</small><h3>Identifique o serviço</h3>Informe se o problema afeta a rede, VPN, Microsoft 365 ou ERP.</article>
-    <article><small>02</small><h3>Descreva o impacto</h3>Diga quem foi afetado e o que parou de funcionar. Evite compartilhar senhas.</article>
-    <article><small>03</small><h3>Confirme os detalhes</h3>Revise o resumo com a IA. Se o chamado for aberto, anote o protocolo.</article></div>""")
+    <section class="home-grid" aria-label="Módulos e orientações">
+      <article class="guide-card" data-step="01"><span class="guide-step">01</span><h3>Identifique o serviço</h3><p>Informe se o problema afeta a rede, VPN, Microsoft 365 ou ERP.</p></article>
+      <article class="guide-card" data-step="02"><span class="guide-step">02</span><h3>Descreva o impacto</h3><p>Diga quem foi afetado e o que parou de funcionar. Evite compartilhar senhas.</p></article>
+      <article class="guide-card" data-step="03"><span class="guide-step">03</span><h3>Confirme e acompanhe</h3><p>Revise o resumo com a IA e acompanhe o protocolo no <a href="/kanban?unassigned=1">Kanban</a> ou no <a href="/dashboard">Monitoramento</a>.</p></article>
+    </section>""", active="home")
 
 
 @router.get("/kanban")
 def board():
-    return page("Kanban", """<small class="team-label">ÁREA DO OPERADOR</small><h1>Quadro de chamados</h1><form id="login"><h2>Entre para assumir e atualizar chamados</h2><label>Operador
+    return page("Kanban", """<header class="page-header"><div class="header-copy">
+    <div class="eyebrow" id="kanban-eyebrow">OPERAÇÕES / RESPOSTA A INCIDENTES</div>
+    <h1 id="kanban-title">Quadro de chamados</h1>
+    <p class="subtitle" id="kanban-subtitle">Assuma, priorize e mitigue incidentes abertos pelo atendimento por voz.</p></div>
+    <div class="header-actions"><div id="lang-switch" class="lang-switch" role="group" aria-label="Idioma / Language">
+    <button type="button" class="lang-btn is-active" data-lang="pt">PT</button>
+    <button type="button" class="lang-btn" data-lang="en">EN</button>
+    <button type="button" class="lang-btn" data-lang="it">IT</button></div></div></header>
+    <section class="access" id="kanban-access"><div class="access-info"><div class="access-icon" aria-hidden="true">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+    <path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+    <div><h2 id="kanban-auth-title">Acesso do operador</h2>
+    <p id="kanban-auth-desc">Entre com sua conta local para assumir e mover chamados no quadro.</p></div></div>
+    <form id="login" class="login-form"><label>Operador
     <input id="name" required autocomplete="username"></label><label>Senha
-    <input id="password" type="password" required autocomplete="current-password"></label><button>Entrar</button></form>
-    <p id="message" role="status"></p><section id="workspace" hidden><div class="controls">
-    <label><input type="checkbox" id="free"> Somente sem responsável</label><button id="refresh">Atualizar</button>
-    <button id="back">Anterior</button><button id="next">Próxima</button><button id="exit">Sair</button></div>
-    <div id="columns"></div></section><script src="/team/board.js" defer></script>""")
+    <input id="password" type="password" required autocomplete="current-password"></label><button class="primary">Entrar</button></form></section>
+    <p id="message" role="status"></p><section id="workspace" hidden>
+    <div id="board-kpis" class="cards"></div>
+    <div class="controls">
+    <label><input type="checkbox" id="free"> Somente sem responsável</label><button id="refresh" class="btn-secondary">Atualizar</button>
+    <button id="back" class="btn-secondary">Anterior</button><button id="next" class="btn-secondary">Próxima</button><button id="exit" class="btn-danger">Sair</button></div>
+    <div id="columns"></div></section>""", active="kanban")
 
 
 @router.get("/team/style.css")
 def style():
-    return FileResponse(ASSETS/"team.css", media_type="text/css", headers=HEADERS)
+    return FileResponse(ASSETS/"dashboard.css", media_type="text/css", headers=HEADERS)
 
 
 @router.get("/team/board.js")

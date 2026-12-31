@@ -3,6 +3,159 @@ const byId = id => document.getElementById(id);
 let controller = null;
 let latestData = null;
 let searchTimer = null;
+const urlParams = new URLSearchParams(location.search);
+let currentLang = ['pt', 'en', 'it'].includes(urlParams.get('lang')) ? urlParams.get('lang') : 'pt';
+
+const DASH_I18N = {
+  pt: {
+    navHome: 'Início & Voz',
+    navDashboard: 'Monitoramento',
+    navServices: 'Serviços',
+    navTickets: 'Chamados',
+    navEvents: 'Eventos pós-chamada',
+    navKanban: 'Quadro Kanban',
+    eyebrow: 'OPERAÇÕES / MONITORAMENTO',
+    title: 'Visão geral',
+    subtitle: 'Telemetria operacional do atendimento técnico por voz integrado à Callin.io.',
+    locked: 'Sessão bloqueada',
+    unlocked: 'Sessão ativa',
+    refresh: 'Atualizar',
+    accessTitle: 'Acesso administrativo',
+    keyLabel: 'Chave administrativa',
+    keyPlaceholder: 'Insira a chave administrativa',
+    submit: 'Consultar',
+    clear: 'Limpar',
+    waiting: 'Aguardando autenticação.',
+    cleared: 'Sessão local limpa.',
+    updated: 'Dados atualizados.',
+    kpiTitle: 'Indicadores operacionais',
+    servicesTitle: 'Serviços monitorados',
+    ticketsTitle: 'Chamados recentes',
+    eventsTitle: 'Eventos pós-chamada',
+    openKanban: 'Abrir fila no Kanban',
+    tabAll: 'Visão completa',
+    sideVoice: 'Atendimento por voz →',
+  },
+  en: {
+    navHome: 'Home & Voice',
+    navDashboard: 'Monitoring',
+    navServices: 'Services',
+    navTickets: 'Tickets',
+    navEvents: 'Post-call events',
+    navKanban: 'Kanban Board',
+    eyebrow: 'OPERATIONS / MONITORING',
+    title: 'Overview',
+    subtitle: 'Operational telemetry for voice technical support integrated with Callin.io.',
+    locked: 'Session locked',
+    unlocked: 'Session active',
+    refresh: 'Refresh',
+    accessTitle: 'Administrative access',
+    keyLabel: 'Admin key',
+    keyPlaceholder: 'Enter administrative key',
+    submit: 'Query',
+    clear: 'Clear',
+    waiting: 'Awaiting authentication.',
+    cleared: 'Local session cleared.',
+    updated: 'Data updated.',
+    kpiTitle: 'Operational metrics',
+    servicesTitle: 'Monitored services',
+    ticketsTitle: 'Recent tickets',
+    eventsTitle: 'Post-call events',
+    openKanban: 'Open queue in Kanban',
+    tabAll: 'Full overview',
+    sideVoice: 'Voice support →',
+  },
+  it: {
+    navHome: 'Home & Voce',
+    navDashboard: 'Monitoraggio',
+    navServices: 'Servizi',
+    navTickets: 'Ticket',
+    navEvents: 'Eventi post-chiamata',
+    navKanban: 'Bacheca Kanban',
+    eyebrow: 'OPERAZIONI / MONITORAGGIO',
+    title: 'Panoramica',
+    subtitle: 'Telemetria operativa del supporto tecnico vocale integrato con Callin.io.',
+    locked: 'Sessione bloccata',
+    unlocked: 'Sessione attiva',
+    refresh: 'Aggiorna',
+    accessTitle: 'Accesso amministrativo',
+    keyLabel: 'Chiave amministrativa',
+    keyPlaceholder: 'Inserisci la chiave amministrativa',
+    submit: 'Consulta',
+    clear: 'Pulisci',
+    waiting: 'In attesa di autenticazione.',
+    cleared: 'Sessione locale pulita.',
+    updated: 'Dati aggiornati.',
+    kpiTitle: 'Indicatori operativi',
+    servicesTitle: 'Servizi monitorati',
+    ticketsTitle: 'Ticket recenti',
+    eventsTitle: 'Eventi post-chiamata',
+    openKanban: 'Apri coda su Kanban',
+    tabAll: 'Vista completa',
+    sideVoice: 'Supporto vocale →',
+  },
+};
+
+function updateDashLinkLangParams() {
+  document.querySelectorAll('a[href^="/"]').forEach(link => {
+    const url = new URL(link.getAttribute('href'), location.origin);
+    if (currentLang === 'pt') {
+      url.searchParams.delete('lang');
+    } else {
+      url.searchParams.set('lang', currentLang);
+    }
+    link.setAttribute('href', url.pathname + url.search + url.hash);
+  });
+}
+
+function applyDashLanguage(code) {
+  if (!DASH_I18N[code]) return;
+  currentLang = code;
+  const d = DASH_I18N[code];
+  document.documentElement.lang = code === 'pt' ? 'pt-BR' : code;
+  const q = sel => document.querySelector(sel);
+  if (q('[data-nav="home"] span')) q('[data-nav="home"] span').textContent = d.navHome;
+  if (q('[data-nav="dashboard"] span')) q('[data-nav="dashboard"] span').textContent = d.navDashboard;
+  if (q('[data-section="services-section"] span')) q('[data-section="services-section"] span').textContent = d.navServices;
+  if (q('[data-section="tickets-section"] span')) q('[data-section="tickets-section"] span').textContent = d.navTickets;
+  if (q('[data-section="events-section"] span')) q('[data-section="events-section"] span').textContent = d.navEvents;
+  if (q('[data-nav="kanban"] span')) q('[data-nav="kanban"] span').textContent = d.navKanban;
+  if (q('.eyebrow')) q('.eyebrow').textContent = d.eyebrow;
+  if (q('h1')) q('h1').textContent = d.title;
+  if (q('.subtitle')) q('.subtitle').textContent = d.subtitle;
+  if (byId('access-title')) byId('access-title').textContent = d.accessTitle;
+  if (q('label[for="key"]')) q('label[for="key"]').textContent = d.keyLabel;
+  if (byId('key')) byId('key').placeholder = d.keyPlaceholder;
+  if (byId('submit-btn')) byId('submit-btn').textContent = d.submit;
+  if (byId('lock')) byId('lock').textContent = d.clear;
+  if (q('#refresh-btn span')) q('#refresh-btn span').textContent = d.refresh;
+  if (q('.section-head h2')) q('.section-head h2').textContent = d.kpiTitle;
+  if (q('#services-section h2')) q('#services-section h2').textContent = d.servicesTitle;
+  if (q('#tickets-section h2')) q('#tickets-section h2').textContent = d.ticketsTitle;
+  if (q('#events-section h2')) q('#events-section h2').textContent = d.eventsTitle;
+  if (byId('open-unassigned')) byId('open-unassigned').textContent = d.openKanban;
+  if (byId('side-voice-cta')) byId('side-voice-cta').textContent = d.sideVoice;
+  const tabLabels = {
+    all: d.tabAll,
+    'services-section': d.navServices,
+    'tickets-section': d.navTickets,
+    'events-section': d.navEvents,
+  };
+  document.querySelectorAll('#dash-tabs .tab-btn').forEach(btn => {
+    const lbl = tabLabels[btn.dataset.tab];
+    if (lbl) btn.textContent = lbl;
+  });
+  if (byId('session-badge')) {
+    byId('session-badge').textContent = latestData ? d.unlocked : d.locked;
+  }
+  if (!latestData && byId('message').classList.contains('is-idle')) {
+    byId('message').textContent = d.waiting;
+  }
+  document.querySelectorAll('#lang-switch .lang-btn').forEach(btn => {
+    btn.classList.toggle('is-active', btn.dataset.lang === code);
+  });
+  updateDashLinkLangParams();
+}
 
 const SERVICE_STATUS = {
   operational: { label: 'Operacional', cls: 'badge-ok', dot: true },
@@ -391,34 +544,47 @@ async function fetchDashboard() {
   }
 }
 
-function setupNavigation() {
-  const links = Array.from(document.querySelectorAll('#sidebar-nav .nav-link'));
-  const setActive = targetId => {
-    links.forEach(link => {
-      link.classList.toggle('active', link.getAttribute('href') === '#' + targetId);
-    });
-  };
+let activeDashTab = 'all';
 
-  links.forEach(link => {
-    link.addEventListener('click', () => {
-      const href = link.getAttribute('href') || '';
-      if (href.startsWith('#')) setActive(href.slice(1));
-    });
+function setDashboardTab(tab) {
+  activeDashTab = tab;
+  const sections = ['services-section', 'tickets-section', 'events-section'];
+  sections.forEach(id => {
+    const sec = byId(id);
+    if (!sec) return;
+    sec.hidden = tab !== 'all' && tab !== id;
+  });
+  document.querySelectorAll('#dash-tabs .tab-btn').forEach(btn => {
+    const isActive = btn.dataset.tab === tab;
+    btn.classList.toggle('is-active', isActive);
+    btn.setAttribute('aria-selected', String(isActive));
+  });
+  document.querySelectorAll('#sidebar-nav .nav-link').forEach(link => {
+    const sec = link.dataset.section;
+    if (!sec) return;
+    if (tab === 'all') {
+      link.classList.toggle('active', sec === 'overview');
+    } else {
+      link.classList.toggle('active', sec === tab);
+    }
+  });
+}
+
+function setupNavigation() {
+  document.querySelectorAll('#dash-tabs .tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => setDashboardTab(btn.dataset.tab));
   });
 
-  if ('IntersectionObserver' in window) {
-    const sections = ['overview', 'services-section', 'tickets-section', 'events-section']
-      .map(id => byId(id))
-      .filter(Boolean);
-    const observer = new IntersectionObserver(
-      entries => {
-        const visible = entries.find(entry => entry.isIntersecting);
-        if (visible) setActive(visible.target.id);
-      },
-      { rootMargin: '-20% 0px -65% 0px', threshold: 0 }
-    );
-    sections.forEach(sec => observer.observe(sec));
-  }
+  document.querySelectorAll('#sidebar-nav .nav-link').forEach(link => {
+    link.addEventListener('click', event => {
+      const href = link.getAttribute('href') || '';
+      if (href.startsWith('#')) {
+        event.preventDefault();
+        const target = href.slice(1);
+        setDashboardTab(target);
+      }
+    });
+  });
 }
 
 byId('lock').addEventListener('click', () => {
@@ -457,4 +623,9 @@ byId('ticket-search').addEventListener('input', () => {
 byId('ticket-priority').addEventListener('change', renderTickets);
 byId('event-state').addEventListener('change', renderEvents);
 
+document.querySelectorAll('#lang-switch .lang-btn').forEach(btn => {
+  btn.addEventListener('click', () => applyDashLanguage(btn.dataset.lang));
+});
+
+applyDashLanguage(currentLang);
 setupNavigation();
