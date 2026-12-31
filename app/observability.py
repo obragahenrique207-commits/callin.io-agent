@@ -6,7 +6,8 @@ from fastapi.responses import FileResponse
 
 from .config import settings
 from .db import connection
-from .security import admin_access, authorize
+from .security import authorize
+from .sessions import dashboard_access
 from .webhook import event_fingerprint, read_event_body
 
 router = APIRouter()
@@ -35,7 +36,7 @@ def dashboard_style():
     return FileResponse(ASSETS / "dashboard.css", media_type="text/css", headers=HEADERS)
 
 
-@router.get("/api/v1/dashboard", dependencies=[Depends(admin_access)])
+@router.get("/api/v1/dashboard", dependencies=[Depends(dashboard_access)])
 def dashboard_data():
     with connection() as db:
         services = [dict(r) for r in db.execute("SELECT id,name,status,updated_at FROM services ORDER BY id")]

@@ -9,9 +9,9 @@
 .\.venv\Scripts\python.exe -m scripts.add_operator
 ~~~
 
-3. Reinicie o backend conforme o README e abra http://127.0.0.1:8000/. Em /kanban, entre com a conta criada. Em /dashboard, a consulta continua usando ADMIN_API_KEY. Após consultar, use o link de chamados sem responsável para abrir a fila filtrada.
+3. Reinicie o backend conforme o README e abra http://127.0.0.1:8000/. Em /kanban, entre com a conta criada. Em /dashboard, administradores acessam os indicadores com a mesma sessão. Consulte [perfis](sessoes.md). Após consultar, use o link de chamados sem responsável para abrir a fila filtrada.
 4. Um chamado confirmado pela ferramenta entra em Novo. Assumir chamado grava o nome do operador e muda o estado para Em atendimento. O responsável pode mover para Aguardando retorno ou Resolvido, ou retomar o atendimento. Atualizar consulta novamente. Os cartões são paginados em grupos de 50 no conjunto das colunas.
-5. A sessão dura uma hora. A página mantém o token apenas em memória. Recarregar exige login e Sair revoga o token no banco. Dashboard e Kanban são locais. A publicação da interface para usuários externos exige projeto de acesso HTTPS próprio.
+5. A sessão dura uma hora. O navegador mantém um cookie HttpOnly. Recarregar preserva a sessão e Sair a revoga no banco. Dashboard e Kanban são locais. A publicação da interface para usuários externos exige projeto de acesso HTTPS próprio.
 
 ## Implementação e decisões
 

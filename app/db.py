@@ -5,6 +5,10 @@ from .config import settings
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS operators(name TEXT PRIMARY KEY,salt BLOB NOT NULL,password_hash BLOB NOT NULL);
+CREATE TABLE IF NOT EXISTS administrators(name TEXT PRIMARY KEY REFERENCES operators(name));
+CREATE TABLE IF NOT EXISTS access_log(
+ id INTEGER PRIMARY KEY,actor TEXT NOT NULL,action TEXT NOT NULL,target TEXT NOT NULL,
+ created_at TEXT DEFAULT CURRENT_TIMESTAMP);
 CREATE TABLE IF NOT EXISTS team_sessions(id TEXT PRIMARY KEY,name TEXT NOT NULL REFERENCES operators(name),expiry REAL NOT NULL);
 CREATE TABLE IF NOT EXISTS assignments(protocol TEXT PRIMARY KEY REFERENCES tickets(protocol),owner TEXT NOT NULL REFERENCES operators(name));
 CREATE TABLE IF NOT EXISTS ticket_moves(id INTEGER PRIMARY KEY,protocol TEXT NOT NULL REFERENCES tickets(protocol),actor TEXT NOT NULL REFERENCES operators(name),previous TEXT NOT NULL,status TEXT NOT NULL,created_at TEXT DEFAULT CURRENT_TIMESTAMP);

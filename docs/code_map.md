@@ -96,25 +96,24 @@ Consulte o [mapa da revisão de segurança](revisao-tunel.md).
 
 Use [mapa-visual-dashboard.md](mapa-visual-dashboard.md) para as linhas atuais de HTML, CSS e JavaScript. O mapa anterior em mapa-dashboard-webhook.md registra a versão inicial da interface.
 
-## Atendimento e Kanban
+## Sessão e acesso · mapa atual
 
-app/team.py concentra o fluxo descrito em [kanban.md](kanban.md). Pontos de entrada desta versão:
-- Linha 22 · def password_hash(password, salt):
-- Linha 26 · def add_operator(name, password):
-- Linha 34 · class Login(BaseModel):
-- Linha 39 · def digest(value):
-- Linha 44 · def login(data: Login):
-- Linha 56 · def operator(authorization: str = Header(default="")):
-- Linha 67 · def logout(name: str = Depends(operator), authorization: str = Header()):
-- Linha 74 · def tickets(page: int = Query(1, ge=1), unassigned: bool = False, name: str = Depends(operator)):
-- Linha 83 · class Move(BaseModel):
-- Linha 89 · def move(protocol: str, change: Move, name: str = Depends(operator)):
-- Linha 110 · def page(title, content):
-- Linha 143 · def home():
-- Linha 175 · def board():
-- Linha 202 · def style():
-- Linha 207 · def script():
-app/board.js controla login, paginação, filtros e ações do responsável. app/dashboard.css apresenta a página inicial e o quadro responsivo. scripts/add_operator.py faz o cadastro local. tests/test_team.py verifica o fluxo em banco isolado.
+As referências abaixo substituem as anteriores para a autenticação. A operação está em [sessões](sessoes.md).
+
+- app/db.py 8–11 cria a lista de administradores e registra autor, ação, alvo e horário. A ausência de perfil administrativo preserva contas anteriores como operadoras.
+- app/sessions.py 1–17 importa dependências de validação, banco e segurança. 18–22 inicializa roteador, duração e fila de tentativas. 25–27 limita entradas. 30–31 deriva o verificador da senha. 34–37 valida e gera salt. 38–45 cria conta, privilégio opcional e histórico na mesma transação.
+- 47–52 escolhe o cookie conforme transporte. 55–61 confere origem e cabeçalho nas escritas. 64–65 separa identificadores atuais dos antigos. 68–72 detecta credencial. 73–80 confere vencimento e resolve perfil. 83–89 exige conta. 92–98 exige administrador. 101–105 preserva a chave técnica ou verifica sessão para o painel.
+- 108–110 consulta sessão. 113–122 limita tentativas concorrentes. 123–127 compara a senha sem revelar se a conta existe. 128–131 troca a sessão. 132–134 define cookie e devolve nome. 137–143 remove sessão no banco e navegador.
+- 146–155 lista contas e os dois históricos sem senhas. 158–166 cria operador e trata nome ou senha inválidos e duplicação. 169–171 limita ações. 174–177 protege a própria conta. 178–183 serializa mudanças e verifica administrador e alvo. 184–187 concede ou retira perfil. 188–190 revoga sessões e registra autoria.
+- scripts/add_admin.py 1–5 importa cadastro e leitura sem eco. 7–12 inicializa e confirma os dados. 13–17 cria administrador novo ou relata recusa. app/observability.py 8–9 e 39 aplica a autorização híbrida só à consulta do painel.
+- app/team.py 1–19 reutiliza sessões. 22–29 lista chamados, 32–56 valida movimentações. 59–65 carrega scripts compartilhados. 92–121 monta início. 124–138 conserva quadro sem formulário duplicado. 141–153 entrega recursos locais com cabeçalhos do console.
+- app/session.js 1–6 identifica página e canal entre abas. 7–21 monta formulário e explicação com HTML fixo. 22–28 define idiomas. 29–36 prepara requisição de mesma origem. 37–40 trata falhas. 41–53 mostra perfil e restrições por idioma. 54–58 abre formulário. 59–68 evita reenvio, sincroniza abas e limpa senha. 69–76 envia login e saída e revalida restauração de página. 77–82 confere sessão ao voltar à aba. 83–94 escolhe controles, vencimento e sinaliza páginas prontas.
+- 95–100 abre gestão sob demanda. 101–107 escreve texto seguro no histórico. 108–114 cria linhas por conta. 115–127 confirma ações e trata falhas. 128–134 mostra auditoria ao abrir. 135–145 cadastra operador e limpa segredo. 147 exibe falha de inicialização.
+- app/board.js 494–510 usa cookie e cabeçalho nas escritas. 763–768 inicia o quadro somente com identidade. app/dashboard.html 10 importa sessão e 99–112 substitui o campo da chave por gestão e histórico. app/dashboard.js 460–478 consulta com cookie e revalida falhas. 548–553 dispara a consulta administrativa. Foram removidos os leitores da chave e o login isolado.
+- app/dashboard.css 1612–1617 organiza perfil e explicação. 1618–1620 sinaliza erros. 1621–1624 alinha contas e registros. 1625–1628 adapta formulários ao celular.
+- tests/test_team.py 14–25 separa cookies dos operadores concorrentes. 49–60 testa acesso anônimo, origem e cabeçalho. 61–68 confere atributos e dados. 69–78 verifica criação e restrições. 79–88 confirma revogação e expiração. 91–100 rejeita HTTP na rede local.
+
+### Histórico visual anterior à sessão unificada
 
 ### Histórico da interface anterior · linhas da versão prévia
 
