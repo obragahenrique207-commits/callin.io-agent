@@ -95,3 +95,30 @@ Consulte o [mapa da revisão de segurança](revisao-tunel.md).
 ## Interface atualizada
 
 Use [mapa-visual-dashboard.md](mapa-visual-dashboard.md) para as linhas atuais de HTML, CSS e JavaScript. O mapa anterior em mapa-dashboard-webhook.md registra a versão inicial da interface.
+
+## Atendimento e Kanban
+
+app/team.py concentra o fluxo descrito em [kanban.md](kanban.md). Pontos de entrada desta versão:
+- Linha 22 · def password_hash(password, salt):
+- Linha 26 · def add_operator(name, password):
+- Linha 34 · class Login(BaseModel):
+- Linha 39 · def digest(value):
+- Linha 44 · def login(data: Login):
+- Linha 56 · def operator(authorization: str = Header(default="")):
+- Linha 67 · def logout(name: str = Depends(operator), authorization: str = Header()):
+- Linha 74 · def tickets(page: int = Query(1, ge=1), unassigned: bool = False, name: str = Depends(operator)):
+- Linha 83 · class Move(BaseModel):
+- Linha 89 · def move(protocol: str, change: Move, name: str = Depends(operator)):
+- Linha 110 · def page(title, content):
+- Linha 118 · def home():
+- Linha 136 · def board():
+- Linha 147 · def style():
+- Linha 152 · def script():
+app/board.js controla login, paginação, filtros e ações do responsável. app/team.css apresenta a página inicial e o quadro responsivo. scripts/add_operator.py faz o cadastro local. tests/test_team.py verifica o fluxo em banco isolado.
+
+### Interface de atendimento · revisão pré-evento
+
+- app/team.py 113–114 desenha escudo e navegação. 119–121 valida o telefone internacional e gera link tel ou aviso. 122–123 explica o atendimento por IA. 124–128 desenha a onda de voz com SVG (vetores locais). 129–132 orienta serviço, impacto e confirmação. 137 identifica a entrada do operador.
+- app/team.css 90–100 alinha a marca sem o quadrado antigo. 150 destaca a rota. 151–154 organiza fundo, arte e tipografia. 155–159 diferencia ligação e indisponibilidade. 160–164 organiza instruções. 165–169 limita o formulário e permite quebra de texto. 170–176 reduz a composição para celular.
+- app/dashboard.html 59–60 liga o painel ao quadro e ao início. app/dashboard.css 864–868 permite encolher a grade e seus filhos. 881–884 distribui os links em linhas.
+- app/board.js 40 indica a busca na página. 101–115 bloqueia reenvio pelo mesmo controle e o libera ao terminar. 184–191 envia a transição e recupera controles em erro. 192–198 atualiza o cartão após confirmação e recarrega a fila filtrada. 287 remove espaços externos do nome. 299 limpa a sessão local mesmo com falha de rede. 305 impede página zero.

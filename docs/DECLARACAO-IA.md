@@ -20,3 +20,5 @@ O projeto CallSafe Desk já possuía uma base antes do início oficial do hackat
 O histórico Git anterior ao kickoff registra a preparação. Durante as 48 horas, registrar novas mudanças, horários, commits, autores, ferramentas e modelos de IA efetivamente usados. Atualizar esta declaração e o formulário antes da entrega. A configuração final na conta Callin, chamadas consentidas e vídeo precisam de evidências próprias.
 
 Bibliotecas principais usadas incluem FastAPI, Pydantic, HTTPX e SQLite. A declaração deve ser complementada com outras ferramentas ou modelos efetivamente utilizados pela equipe.
+
+O material prévio também inclui a página inicial, cadastro individual, Kanban e teste de disputa, implementados com auxílio do Codex.

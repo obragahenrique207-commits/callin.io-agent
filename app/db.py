@@ -4,6 +4,10 @@ from pathlib import Path
 from .config import settings
 
 SCHEMA = """
+CREATE TABLE IF NOT EXISTS operators(name TEXT PRIMARY KEY,salt BLOB NOT NULL,password_hash BLOB NOT NULL);
+CREATE TABLE IF NOT EXISTS team_sessions(id TEXT PRIMARY KEY,name TEXT NOT NULL REFERENCES operators(name),expiry REAL NOT NULL);
+CREATE TABLE IF NOT EXISTS assignments(protocol TEXT PRIMARY KEY REFERENCES tickets(protocol),owner TEXT NOT NULL REFERENCES operators(name));
+CREATE TABLE IF NOT EXISTS ticket_moves(id INTEGER PRIMARY KEY,protocol TEXT NOT NULL REFERENCES tickets(protocol),actor TEXT NOT NULL REFERENCES operators(name),previous TEXT NOT NULL,status TEXT NOT NULL,created_at TEXT DEFAULT CURRENT_TIMESTAMP);
 CREATE TABLE IF NOT EXISTS schema_version (version INTEGER PRIMARY KEY);
 INSERT OR IGNORE INTO schema_version VALUES (1);
 CREATE TABLE IF NOT EXISTS services (

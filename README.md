@@ -57,3 +57,7 @@ Antes do início oficial, o CallSafe Desk já incluía API FastAPI, triagem, cat
 ### Dashboard atualizado
 
 Abra http://127.0.0.1:8000/dashboard após iniciar a API. Consulte [operação](docs/dashboard-webhook.md), [decisões e falhas](docs/mudanca-visual-dashboard.md) e [mapa do frontend](docs/mapa-visual-dashboard.md).
+
+## Início e equipe
+
+Abra http://127.0.0.1:8000/ para acessar o discador e /kanban para assumir chamados. Consulte [cadastro, telefone e operação](docs/kanban.md).
