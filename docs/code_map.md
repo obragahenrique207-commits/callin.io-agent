@@ -91,3 +91,7 @@ Consulte [mapa-dashboard-webhook.md](mapa-dashboard-webhook.md) para a explicaç
 ## Atualização do gateway
 
 Consulte o [mapa da revisão de segurança](revisao-tunel.md).
+
+## Interface atualizada
+
+Use [mapa-visual-dashboard.md](mapa-visual-dashboard.md) para as linhas atuais de HTML, CSS e JavaScript. O mapa anterior em mapa-dashboard-webhook.md registra a versão inicial da interface.
