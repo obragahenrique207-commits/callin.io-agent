@@ -10,7 +10,7 @@
 <body>
   <div class="shell">
     <aside class="sidebar" aria-label="Barra lateral">
-      <div class="brand">
+      <a href="/" class="brand">
         <span class="mark" aria-hidden="true">
           <svg viewBox="0 0 32 32" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M16 3L5 7.5v7.5c0 7.1 4.7 13.5 11 15 6.3-1.5 11-7.9 11-15V7.5L16 3z"/>
@@ -21,46 +21,46 @@
           <strong>CallSafe Desk</strong>
           <small>Suporte por voz • Callin.io</small>
         </div>
-      </div>
+      </a>
 
-      <div class="navlabel">ÁREA DE TRABALHO</div>
+      <div class="navlabel">SISTEMA CALLSAFE</div>
       <nav aria-label="Navegação principal" id="sidebar-nav">
-        <a href="#overview" class="nav-link active" data-section="overview">
+        <a href="/" class="nav-link" data-nav="home">
+          <svg class="nav-icon" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3.5 9.5L10 4l6.5 5.5V16a1 1 0 0 1-1 1h-3.5v-4.5h-4V17H4.5a1 1 0 0 1-1-1V9.5z"/>
+          </svg>
+          <span>Início &amp; Voz</span>
+        </a>
+        <a href="/dashboard" class="nav-link active" data-nav="dashboard" data-section="overview">
           <svg class="nav-icon" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect x="3" y="3" width="6" height="6" rx="1.5"/>
             <rect x="11" y="3" width="6" height="6" rx="1.5"/>
             <rect x="3" y="11" width="6" height="6" rx="1.5"/>
             <rect x="11" y="11" width="6" height="6" rx="1.5"/>
           </svg>
-          <span>Visão geral</span>
+          <span>Monitoramento</span>
         </a>
-        <a href="#services-section" class="nav-link" data-section="services-section">
-          <svg class="nav-icon" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="2.5" y="3.5" width="15" height="5" rx="1.5"/>
-            <rect x="2.5" y="11.5" width="15" height="5" rx="1.5"/>
-            <circle cx="6" cy="6" r="0.8" fill="currentColor"/>
-            <circle cx="6" cy="14" r="0.8" fill="currentColor"/>
-          </svg>
+        <a href="#services-section" class="nav-link nav-sub" data-section="services-section">
           <span>Serviços</span>
         </a>
-        <a href="#tickets-section" class="nav-link" data-section="tickets-section">
-          <svg class="nav-icon" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h9A1.5 1.5 0 0 1 16 5.5v9a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 4 14.5v-9z"/>
-            <path d="M7 8h6M7 11.5h4"/>
-          </svg>
+        <a href="#tickets-section" class="nav-link nav-sub" data-section="tickets-section">
           <span>Chamados</span>
         </a>
-        <a href="#events-section" class="nav-link" data-section="events-section">
-          <svg class="nav-icon" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M3 10h3l2.2-5 3.6 10L14 10h3"/>
-          </svg>
+        <a href="#events-section" class="nav-link nav-sub" data-section="events-section">
           <span>Eventos pós-chamada</span>
         </a>
-        <a href="/kanban" class="nav-link">Kanban ↗</a>
-        <a href="/" class="nav-link">Início ↗</a>
+        <a href="/kanban" class="nav-link" data-nav="kanban">
+          <svg class="nav-icon" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="4" height="12" rx="1"/>
+            <rect x="8" y="4" width="4" height="9" rx="1"/>
+            <rect x="13" y="4" width="4" height="11" rx="1"/>
+          </svg>
+          <span>Quadro Kanban</span>
+        </a>
       </nav>
 
       <div class="sidefoot">
+        <a href="/" class="side-cta" id="side-voice-cta">Atendimento por voz →</a>
         <div class="env-pill">
           <span class="dot" aria-hidden="true"></span>
           <span>Ambiente local seguro</span>
@@ -77,6 +77,11 @@
           <p class="subtitle">Telemetria operacional do atendimento técnico por voz integrado à Callin.io.</p>
         </div>
         <div class="header-actions">
+          <div id="lang-switch" class="lang-switch" role="group" aria-label="Idioma / Language">
+            <button type="button" class="lang-btn is-active" data-lang="pt">PT</button>
+            <button type="button" class="lang-btn" data-lang="en">EN</button>
+            <button type="button" class="lang-btn" data-lang="it">IT</button>
+          </div>
           <span id="session-badge" class="session-badge is-locked">Sessão bloqueada</span>
           <span id="last-updated" class="last-updated" hidden></span>
           <button id="refresh-btn" type="button" class="secondary refresh-btn" hidden>
@@ -103,9 +108,9 @@
           </div>
         </div>
 
-        <form id="login" class="login-form">
+        <form id="login" class="login-form login-form-single">
           <label for="key">Chave administrativa</label>
-          <div class="controls">
+          <div class="controls-row">
             <div class="input-wrap">
               <input id="key" type="password" autocomplete="off" required placeholder="Insira a chave administrativa">
               <button id="toggle-key" type="button" class="icon-btn" aria-label="Mostrar chave" aria-pressed="false" title="Mostrar ou ocultar chave">
@@ -136,8 +141,8 @@
         </div>
         <div class="guide-card">
           <span class="guide-step">03</span>
-          <h3>Chamados e pós-chamada</h3>
-          <p>Filtre protocolos por prioridade ou código e acompanhe os eventos recebidos via webhook.</p>
+          <h3>Ação no Kanban</h3>
+          <p>Assuma e mitigue incidentes em <a href="/kanban?unassigned=1">chamados sem responsável</a> no mesmo console.</p>
         </div>
       </section>
 
@@ -147,6 +152,13 @@
           <span class="section-hint">Resumo da base local</span>
         </div>
         <div id="counts" class="cards"></div>
+
+        <div id="dash-tabs" class="tab-bar" role="tablist" aria-label="Seções de monitoramento">
+          <button type="button" class="tab-btn is-active" role="tab" aria-selected="true" data-tab="all">Visão completa</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="services-section">Serviços</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="tickets-section">Chamados</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="events-section">Eventos pós-chamada</button>
+        </div>
 
         <section id="services-section" class="panel">
           <div class="panel-head">
@@ -174,6 +186,7 @@
                 <option value="P3">P3 — Média</option>
                 <option value="P4">P4 — Baixa</option>
               </select>
+              <a id="open-unassigned" href="/kanban?unassigned=1" class="cta-secondary">Abrir fila no Kanban</a>
               <span id="tickets-count" class="count-pill"></span>
             </div>
           </div>
