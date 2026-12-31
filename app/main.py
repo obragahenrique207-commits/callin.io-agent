@@ -51,6 +51,7 @@ async def audit(request: Request, call_next):
     try:
         response = await call_next(request)
         outcome = str(response.status_code)
+        response.headers["Cache-Control"] = "no-store"
         response.headers["X-Request-ID"] = request_id
         return response
     finally:
