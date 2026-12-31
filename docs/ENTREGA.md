@@ -2,7 +2,7 @@
 
 ## Declaração para o formulário
 
-A estrutura FastAPI, os prompts iniciais e a documentação de arquitetura foram preparados previamente com auxílio de IA generativa. O laboratório inclui código e testes prévios de classificação, autenticação, dashboard, gateway e webhook. Declararemos o histórico completo no repositório e discriminaremos as mudanças efetivamente realizadas durante as 48 horas. Ferramenta de assistência utilizada nesta preparação foi o Codex.
+Use a [declaração consolidada](DECLARACAO-IA.md) no formulário e atualize o inventário de bibliotecas, modelos, código anterior e ferramentas de IA com as contribuições do evento. Registrar separadamente o que foi construído durante as 48 horas.
 
 ## Durante o evento
 

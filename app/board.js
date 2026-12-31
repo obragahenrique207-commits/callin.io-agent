@@ -224,7 +224,7 @@ const priorityClasses = { P1: 'badge-p1', P2: 'badge-p2', P3: 'badge-p3', P4: 'b
 
 const params = new URLSearchParams(location.search);
 let lang = I18N[params.get('lang')] ? params.get('lang') : 'pt';
-let token = '';
+
 let user = '';
 let page = 1;
 let generation = 0;
@@ -465,19 +465,6 @@ if (!el('columns')) {
     if (el('kanban-eyebrow')) el('kanban-eyebrow').textContent = dict.kanbanEyebrow;
     if (el('kanban-title')) el('kanban-title').textContent = dict.kanbanTitle;
     if (el('kanban-subtitle')) el('kanban-subtitle').textContent = dict.kanbanSubtitle;
-    if (el('kanban-auth-title')) el('kanban-auth-title').textContent = dict.authTitle;
-    if (el('kanban-auth-desc')) el('kanban-auth-desc').textContent = dict.authDesc;
-
-    const loginLabels = document.querySelectorAll('#login label');
-    if (loginLabels[0] && loginLabels[0].firstChild) {
-      loginLabels[0].firstChild.textContent = dict.operatorLabel + ' ';
-    }
-    if (loginLabels[1] && loginLabels[1].firstChild) {
-      loginLabels[1].firstChild.textContent = dict.passwordLabel + ' ';
-    }
-    const loginBtn = document.querySelector('#login button');
-    if (loginBtn) loginBtn.textContent = dict.signIn;
-
     const freeLabel = el('free')?.parentElement;
     if (freeLabel && freeLabel.lastChild) {
       freeLabel.lastChild.textContent = ' ' + dict.unassignedOnly;
@@ -486,7 +473,7 @@ if (!el('columns')) {
     if (el('refresh')) el('refresh').textContent = dict.refresh;
     if (el('back')) el('back').textContent = dict.prevPage;
     if (el('next')) el('next').textContent = dict.nextPage;
-    if (el('exit')) el('exit').textContent = dict.signOut;
+
 
     searchInput.placeholder = dict.searchPlaceholder;
     searchInput.setAttribute('aria-label', dict.searchPlaceholder);
@@ -504,27 +491,9 @@ if (!el('columns')) {
     }
   }
 
-  function clearSession() {
-    generation++;
-    token = '';
-    user = '';
-    page = 1;
-    lastResult = null;
-    lastAuditText = '';
-    searchInput.value = '';
-    prioritySelect.value = '';
-    el('columns').replaceChildren();
-    if (el('board-kpis')) el('board-kpis').replaceChildren();
-    el('workspace').hidden = true;
-    const access = el('kanban-access');
-    if (access) access.hidden = false;
-    el('login').hidden = false;
-    auditStrip.textContent = t().auditEmpty;
-  }
-
   async function api(path, body) {
     const options = {
-      headers: { Authorization: 'Bearer ' + token },
+      headers: { 'X-CallSafe': 'console' },
       cache: 'no-store',
     };
     if (body) {
@@ -535,7 +504,7 @@ if (!el('columns')) {
     const response = await fetch(path, options);
     const data = await response.json();
     if (!response.ok) {
-      if (response.status === 401) clearSession();
+      if (response.status === 401) location.reload();
       throw Error(typeof data.detail === 'string' ? data.detail : 'HTTP ' + response.status);
     }
     return data;
@@ -651,16 +620,14 @@ if (!el('columns')) {
             button.textContent = dict.moving;
             setStatus(dict.updating + ' ' + ticket.protocol + '…', 'is-loading');
 
-            const session = token;
             try {
               await api('/team/tickets/' + encodeURIComponent(ticket.protocol), {
                 previous: currentStatus, status: nextStatus,
               });
             } catch (error) {
-              if (session === token) renderColumns();
+              renderColumns();
               throw error;
             }
-            if (session !== token) return;
             ticket.status = nextStatus;
             if (isClaim) ticket.owner = user;
             const now = new Date().toLocaleTimeString();
@@ -793,26 +760,11 @@ if (!el('columns')) {
     }
   }
 
-  el('login').onsubmit = run(async () => {
-    setStatus(t().authenticating, 'is-loading');
-    const data = await api('/team/login', {
-      name: el('name').value.trim(),
-      password: el('password').value,
-    });
-    el('password').value = '';
-    token = data.token;
-    user = data.name;
-    el('login').hidden = true;
-    const access = el('kanban-access');
-    if (access) access.hidden = true;
+  document.addEventListener('callsafe:ready', async ({detail}) => {
+    if (detail.role === 'visitor') return;
+    user = detail.name;
     el('workspace').hidden = false;
-    await refresh();
-  });
-
-  el('exit').onclick = run(async () => {
-    await api('/team/logout', {});
-    clearSession();
-    setStatus(t().loggedOut, '');
+    try { await refresh(); } catch (error) { setStatus(error.message, 'is-error'); }
   });
 
   el('refresh').onclick = run(() => refresh(false));

@@ -4,10 +4,10 @@
 
 1. Inicie a API na porta 8000 conforme README.
 2. Abra http://127.0.0.1:8000/dashboard.
-3. Digite ADMIN_API_KEY e clique em Consultar. A página mostra serviços, contagens, últimos 50 chamados e eventos. Consulte novamente para atualizar.
-4. Use Limpar sessão ao terminar. A chave permanece no campo da página durante a sessão e não é gravada em armazenamento do navegador. A página não mostra resumo, telefone ou transcrição.
+3. Entre como administrador pelo [login unificado](sessoes.md). A página mostra serviços, contagens, últimos 50 chamados e eventos. Consulte novamente para atualizar.
+4. Use Sair ao terminar. O navegador não recebe a chave administrativa. A página não mostra resumo, telefone ou transcrição.
 
-O gateway da porta 8001 não publica o dashboard. A página local é pública para quem alcança a porta 8000, mas seus dados exigem a chave administrativa. Mantenha a API vinculada a 127.0.0.1.
+O gateway da porta 8001 não publica o dashboard. A página local é pública para quem alcança a porta 8000, mas os indicadores exigem sessão administrativa ou credencial técnica na API. Mantenha a API vinculada a 127.0.0.1.
 
 ## Webhook no laboratório
 
@@ -24,7 +24,7 @@ O receptor guarda somente uma impressão digital SHA-256, tipo e horário. Se ho
 
 | Sintoma | Causa provável e impacto | Recuperação |
 | --- | --- | --- |
-| Dashboard 401 | Chave administrativa incorreta, dados ocultos | Confira ADMIN_API_KEY local e consulte novamente. |
+| Dashboard 401 | Sessão ausente ou expirada | Entre novamente. Em 403, confira o perfil. |
 | Webhook 404 | Token ausente ou incorreto, URL antiga ou rota bloqueada | Confira WEBHOOK_TOKEN e URL do túnel, reinicie os processos e atualize o painel. |
 | 413 ou 415 | Evento grande ou tipo diferente de JSON, recebimento interrompido | Confira o contrato real da plataforma. Ajuste o emissor ou adapte o receptor com limites revisados. |
 | 422 | Corpo não é objeto JSON válido | Confira o formato na conta e adapte o contrato com dados fictícios. |

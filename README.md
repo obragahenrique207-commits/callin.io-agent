@@ -18,6 +18,8 @@ Edite .env e preencha TOOL_API_KEY e ADMIN_API_KEY com valores aleatórios disti
 
 ## Executar
 
+Para conectar o agente, siga [os três terminais](docs/https.md), [a configuração na Callin](integrations/callin_setup.md) e [os campos das seis ferramentas](integrations/tool_contracts.md). O login do console é independente. Para rodar apenas o backend local, use os comandos abaixo.
+
 ```powershell
 .\.venv\Scripts\python.exe -m scripts.seed_demo
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
@@ -25,7 +27,19 @@ Edite .env e preencha TOOL_API_KEY e ADMIN_API_KEY com valores aleatórios disti
 
 Abra http://127.0.0.1:8000/docs para explorar a API. GET /health verifica o processo e GET /ready consulta o banco.
 
-O dashboard local está em http://127.0.0.1:8000/dashboard. Informe a ADMIN_API_KEY na página para consultar os indicadores. A chave permanece na memória da página e pode ser limpa pelo botão de sessão. Para configurar o webhook pós-chamada, consulte docs/dashboard-webhook.md.
+### Primeiro acesso administrativo
+
+Na pasta do projeto, execute uma vez no PowerShell com o mesmo ambiente e banco do backend.
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.add_admin
+```
+
+Escolha um nome novo e uma senha privada de 12 a 128 caracteres. A senha fica oculta no terminal. Abra http://127.0.0.1:8000/ e clique em **Entrar**. A conta de demonstração chamada admin continua operadora. O nome da conta não define privilégios. Nunca promova uma conta com senha compartilhada.
+
+O Monitoramento consulta os dados automaticamente para administradores. Em **Equipe e auditoria**, cadastre operadores, altere o perfil de outras contas, encerre sessões e confira o histórico. Use **Sair** ao terminar. A sessão dura uma hora. [Perfis, segurança e operação](docs/sessoes.md).
+
+Para configurar o webhook pós-chamada, consulte docs/dashboard-webhook.md.
 
 ## Verificar
 
@@ -60,4 +74,4 @@ Abra http://127.0.0.1:8000/dashboard após iniciar a API. Consulte [operação](
 
 ## Início e equipe
 
-Abra http://127.0.0.1:8000/ para acessar o console unificado do CallSafe Desk, com navegação integrada entre **Início & Voz** (`/`), **Monitoramento** (`/dashboard`) e **Quadro Kanban** (`/kanban`), todos servidos sob o mesmo layout e folha de estilo (`/dashboard/assets/style.css`, também espelhada em `/team/style.css`) e com alternância de idioma (`PT`, `EN`, `IT`) via parâmetro `lang`. Em `app/team.py`, apenas a casca HTML compartilhada (`page`, `home`, `board`) e o endpoint de estilo (`/team/style.css`) foram ajustados para unificar a interface; autenticação, tokens, banco e regras de negócio permanecem inalterados. Consulte [cadastro, telefone e operação](docs/kanban.md).
+Abra http://127.0.0.1:8000/ para acessar o console unificado do CallSafe Desk, com navegação integrada entre **Início & Voz** (`/`), **Monitoramento** (`/dashboard`) e **Quadro Kanban** (`/kanban`), todos servidos sob o mesmo layout e folha de estilo (`/dashboard/assets/style.css`, também espelhada em `/team/style.css`) e com alternância de idioma (`PT`, `EN`, `IT`) via parâmetro `lang`. Consulte [cadastro, telefone e operação](docs/kanban.md).

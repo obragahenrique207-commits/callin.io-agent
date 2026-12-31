@@ -1,17 +1,14 @@
 """Operadores e quadro local do CallSafe Desk."""
-import hashlib
-import hmac
 import re
-import secrets
-import time
 from html import escape
 from typing import Literal
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import HTMLResponse, FileResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 
 from .db import connection
+from .sessions import add_operator, operator, router as session_router
 from .config import settings
 from .observability import HEADERS, ASSETS
 
@@ -19,55 +16,7 @@ router = APIRouter()
 TITLES = {"open": "Novo", "in_progress": "Em atendimento", "waiting": "Aguardando retorno", "resolved": "Resolvido"}
 
 
-def password_hash(password, salt):
-    return hashlib.scrypt(password.encode(), salt=salt, n=16384, r=8, p=1)
-
-
-def add_operator(name, password):
-    if not re.fullmatch(r"[\w.-]{2,40}", name) or not 12 <= len(password) <= 128:
-        raise ValueError("Use nome de 2 a 40 caracteres e senha de 12 a 128.")
-    salt = secrets.token_bytes(16)
-    with connection() as db:
-        db.execute("INSERT INTO operators VALUES (?,?,?)", (name, salt, password_hash(password, salt)))
-
-
-class Login(BaseModel):
-    name: str = Field(min_length=2, max_length=40)
-    password: str = Field(min_length=1, max_length=128)
-
-
-def digest(value):
-    return hashlib.sha256(value.encode()).hexdigest()
-
-
-@router.post("/team/login")
-def login(data: Login):
-    with connection() as db:
-        row = db.execute("SELECT * FROM operators WHERE name=?", (data.name,)).fetchone()
-        candidate = password_hash(data.password, row["salt"] if row else bytes(16))
-        if not row or not hmac.compare_digest(candidate, row["password_hash"]):
-            raise HTTPException(401, "Login inválido")
-        token = secrets.token_urlsafe(32)
-        db.execute("DELETE FROM team_sessions WHERE expiry<=?", (time.time(),))
-        db.execute("INSERT INTO team_sessions VALUES(?,?,?)", (digest(token), row["name"], time.time()+3600))
-    return {"token": token, "name": row["name"]}
-
-
-def operator(authorization: str = Header(default="")):
-    if authorization.startswith("Bearer "):
-        with connection() as db:
-            row = db.execute("SELECT name FROM team_sessions WHERE id=? AND expiry>?",
-                             (digest(authorization[7:]), time.time())).fetchone()
-            if row:
-                return row["name"]
-    raise HTTPException(401, "Entre com sua conta")
-
-
-@router.post("/team/logout")
-def logout(name: str = Depends(operator), authorization: str = Header()):
-    with connection() as db:
-        db.execute("DELETE FROM team_sessions WHERE id=?", (digest(authorization[7:]),))
-    return {"ok": True}
+router.include_router(session_router)
 
 
 @router.get("/team/tickets")
@@ -113,7 +62,7 @@ def page(title, content, active="home"):
 
     return HTMLResponse(f"""<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1"><title>{title} · CallSafe Desk</title>
-    <link rel="stylesheet" href="/dashboard/assets/style.css"><script src="/team/board.js" defer></script><script src="/dashboard/assets/motion.js" defer></script></head>
+    <link rel="stylesheet" href="/dashboard/assets/style.css"><script src="/team/board.js" defer></script><script src="/dashboard/assets/motion.js" defer></script><script src="/team/session.js" defer></script></head>
     <body data-page="{active}"><div class="shell"><aside class="sidebar" aria-label="Barra lateral">
     <a href="/" class="brand"><span class="mark" aria-hidden="true">
       <svg viewBox="0 0 32 32" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -181,20 +130,11 @@ def board():
     <button type="button" class="lang-btn is-active" data-lang="pt">PT</button>
     <button type="button" class="lang-btn" data-lang="en">EN</button>
     <button type="button" class="lang-btn" data-lang="it">IT</button></div></div></header>
-    <section class="access" id="kanban-access"><div class="access-info"><div class="access-icon" aria-hidden="true">
-    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
-    <path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
-    <div><h2 id="kanban-auth-title">Acesso do operador</h2>
-    <p id="kanban-auth-desc">Entre com sua conta local para assumir e mover chamados no quadro.</p></div></div>
-    <form id="login" class="login-form"><label>Operador
-    <input id="name" required autocomplete="username"></label><label>Senha
-    <input id="password" type="password" required autocomplete="current-password"></label><button class="primary">Entrar</button></form></section>
     <p id="message" role="status"></p><section id="workspace" hidden>
     <div id="board-kpis" class="cards"></div>
     <div class="controls">
     <label><input type="checkbox" id="free"> Somente sem responsável</label><button id="refresh" class="btn-secondary">Atualizar</button>
-    <button id="back" class="btn-secondary">Anterior</button><button id="next" class="btn-secondary">Próxima</button><button id="exit" class="btn-danger">Sair</button></div>
+    <button id="back" class="btn-secondary">Anterior</button><button id="next" class="btn-secondary">Próxima</button></div>
     <div id="columns"></div></section>""", active="kanban")
 
 
@@ -206,3 +146,8 @@ def style():
 @router.get("/team/board.js")
 def script():
     return FileResponse(ASSETS/"board.js", media_type="text/javascript", headers=HEADERS)
+
+
+@router.get("/team/session.js")
+def session_script():
+    return FileResponse(ASSETS/"session.js", media_type="text/javascript", headers=HEADERS)

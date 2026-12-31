@@ -20,13 +20,7 @@ const DASH_I18N = {
     locked: 'Sessão bloqueada',
     unlocked: 'Sessão ativa',
     refresh: 'Atualizar',
-    accessTitle: 'Acesso administrativo',
-    keyLabel: 'Chave administrativa',
-    keyPlaceholder: 'Insira a chave administrativa',
-    submit: 'Consultar',
-    clear: 'Limpar',
     waiting: 'Aguardando autenticação.',
-    cleared: 'Sessão local limpa.',
     updated: 'Dados atualizados.',
     kpiTitle: 'Indicadores operacionais',
     servicesTitle: 'Serviços monitorados',
@@ -49,13 +43,7 @@ const DASH_I18N = {
     locked: 'Session locked',
     unlocked: 'Session active',
     refresh: 'Refresh',
-    accessTitle: 'Administrative access',
-    keyLabel: 'Admin key',
-    keyPlaceholder: 'Enter administrative key',
-    submit: 'Query',
-    clear: 'Clear',
     waiting: 'Awaiting authentication.',
-    cleared: 'Local session cleared.',
     updated: 'Data updated.',
     kpiTitle: 'Operational metrics',
     servicesTitle: 'Monitored services',
@@ -78,13 +66,7 @@ const DASH_I18N = {
     locked: 'Sessione bloccata',
     unlocked: 'Sessione attiva',
     refresh: 'Aggiorna',
-    accessTitle: 'Accesso amministrativo',
-    keyLabel: 'Chiave amministrativa',
-    keyPlaceholder: 'Inserisci la chiave amministrativa',
-    submit: 'Consulta',
-    clear: 'Pulisci',
     waiting: 'In attesa di autenticazione.',
-    cleared: 'Sessione locale pulita.',
     updated: 'Dati aggiornati.',
     kpiTitle: 'Indicatori operativi',
     servicesTitle: 'Servizi monitorati',
@@ -123,11 +105,6 @@ function applyDashLanguage(code) {
   if (q('.eyebrow')) q('.eyebrow').textContent = d.eyebrow;
   if (q('h1')) q('h1').textContent = d.title;
   if (q('.subtitle')) q('.subtitle').textContent = d.subtitle;
-  if (byId('access-title')) byId('access-title').textContent = d.accessTitle;
-  if (q('label[for="key"]')) q('label[for="key"]').textContent = d.keyLabel;
-  if (byId('key')) byId('key').placeholder = d.keyPlaceholder;
-  if (byId('submit-btn')) byId('submit-btn').textContent = d.submit;
-  if (byId('lock')) byId('lock').textContent = d.clear;
   if (q('#refresh-btn span')) q('#refresh-btn span').textContent = d.refresh;
   if (q('.section-head h2')) q('.section-head h2').textContent = d.kpiTitle;
   if (q('#services-section h2')) q('#services-section h2').textContent = d.servicesTitle;
@@ -225,32 +202,23 @@ function setSessionState(unlocked) {
   const badge = byId('session-badge');
   const refreshBtn = byId('refresh-btn');
   const lastUpdated = byId('last-updated');
-  const lockedGuide = byId('locked-guide');
-  const accessCard = byId('access-card');
 
   if (unlocked) {
     badge.textContent = 'Sessão ativa';
     badge.className = 'session-badge is-unlocked';
     refreshBtn.hidden = false;
     lastUpdated.hidden = false;
-    if (lockedGuide) lockedGuide.hidden = true;
-    if (accessCard) accessCard.classList.add('is-compact');
   } else {
     badge.textContent = 'Sessão bloqueada';
     badge.className = 'session-badge is-locked';
     refreshBtn.hidden = true;
     lastUpdated.hidden = true;
     lastUpdated.textContent = '';
-    if (lockedGuide) lockedGuide.hidden = false;
-    if (accessCard) accessCard.classList.remove('is-compact');
   }
 }
 
 function setLoading(loading) {
-  const submitBtn = byId('submit-btn');
   const refreshBtn = byId('refresh-btn');
-  submitBtn.disabled = loading;
-  submitBtn.textContent = loading ? 'Consultando…' : 'Consultar';
   if (refreshBtn) {
     refreshBtn.disabled = loading;
   }
@@ -491,13 +459,6 @@ function clearData() {
 }
 
 async function fetchDashboard() {
-  const apiKey = byId('key').value;
-  if (!apiKey) {
-    setMessage('Informe a chave administrativa para consultar.', 'is-error');
-    byId('key').focus();
-    return;
-  }
-
   if (controller) controller.abort();
   const current = new AbortController();
   controller = current;
@@ -508,16 +469,13 @@ async function fetchDashboard() {
 
   try {
     const response = await fetch('/api/v1/dashboard', {
-      headers: { Authorization: 'Bearer ' + apiKey },
+
       cache: 'no-store',
       signal: current.signal,
     });
+    if (response.status === 401 || response.status === 403) return location.reload();
     if (!response.ok) {
-      throw new Error(
-        response.status === 401
-          ? 'Chave inválida.'
-          : 'Falha ao consultar a API (HTTP ' + response.status + ').'
-      );
+      throw new Error('Falha ao consultar a API (HTTP ' + response.status + ').');
     }
     const data = await response.json();
     if (current.signal.aborted) return;
@@ -587,33 +545,11 @@ function setupNavigation() {
   });
 }
 
-byId('lock').addEventListener('click', () => {
-  if (controller) controller.abort();
-  byId('key').value = '';
-  byId('ticket-search').value = '';
-  byId('ticket-priority').value = '';
-  byId('event-state').value = '';
-  setLoading(false);
-  clearData();
-  setMessage('Sessão local limpa.', 'is-idle');
-});
-
-byId('login').addEventListener('submit', event => {
-  event.preventDefault();
+byId('refresh-btn').addEventListener('click', fetchDashboard);
+document.addEventListener('callsafe:ready', ({detail}) => {
+  if (detail.role !== 'admin') return;
+  byId('message').hidden = false;
   fetchDashboard();
-});
-
-byId('refresh-btn').addEventListener('click', () => {
-  fetchDashboard();
-});
-
-byId('toggle-key').addEventListener('click', () => {
-  const input = byId('key');
-  const btn = byId('toggle-key');
-  const show = input.type === 'password';
-  input.type = show ? 'text' : 'password';
-  btn.setAttribute('aria-label', show ? 'Ocultar chave' : 'Mostrar chave');
-  btn.setAttribute('aria-pressed', String(show));
 });
 
 byId('ticket-search').addEventListener('input', () => {
