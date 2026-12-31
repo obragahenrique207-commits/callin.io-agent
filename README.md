@@ -18,6 +18,8 @@ Edite .env e preencha TOOL_API_KEY e ADMIN_API_KEY com valores aleatórios disti
 
 ## Executar
 
+Para conectar o agente, siga [os três terminais](docs/https.md), [a configuração na Callin](integrations/callin_setup.md) e [os campos das seis ferramentas](integrations/tool_contracts.md). O login do console é independente. Para rodar apenas o backend local, use os comandos abaixo.
+
 ```powershell
 .\.venv\Scripts\python.exe -m scripts.seed_demo
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
