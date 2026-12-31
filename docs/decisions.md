@@ -1,5 +1,8 @@
 # Decisões do laboratório
 
+- O dashboard consulta uma API administrativa local e omite textos de chamados e transcrições. O gateway público não publica a página.
+- O webhook usa uma credencial exclusiva no caminho público para funcionar com um painel que fornece apenas URL. O gateway troca esse segredo por autenticação Bearer na API local. URLs podem aparecer em logs de intermediários, exigindo proteção e rotação. O receptor guarda apenas uma impressão digital para deduplicação e horário.
+
 - Os quatro serviços dos Markdown originais alimentam o catálogo fictício.
 - A classificação usa abrangência, impacto, alternativa e suspeita de segurança. Dados insuficientes exigem esclarecimento.
 - A preparação cria um rascunho com validade de cinco minutos. Um novo rascunho da sessão invalida o anterior. A confirmação grava o chamado em transação com chave única.

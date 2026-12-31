@@ -7,6 +7,6 @@
 5. Configure o destino de transferência autorizado. A rota escalate recomenda encaminhamento e não transfere a ligação.
 6. Faça uma chamada consentida e confira campos, resposta HTTP, tempo e protocolo. Verifique como a plataforma trata erros não 2xx. Registre os resultados em docs/validation.md.
 
-As rotas são contratos do laboratório. O formato de envio do webhook pós-chamada depende de confirmação na conta. Seu receptor permanece desabilitado até essa verificação.
+As rotas são contratos do laboratório. Para habilitar o receptor pós-chamada, configure WEBHOOK_TOKEN e siga docs/dashboard-webhook.md. O formato efetivamente enviado pela Callin ainda precisa ser confirmado na conta.
 
 Documentação oficial https://support.callin.io/Create-AI-Agent/Create-Tools

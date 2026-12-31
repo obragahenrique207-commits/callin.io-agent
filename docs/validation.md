@@ -1,5 +1,9 @@
 # Validação local
 
+## Dashboard e webhook
+
+A suíte atual executou 13 testes com sucesso e um aviso de descontinuação do cliente de testes Starlette/httpx. Os testes novos verificaram autenticação administrativa, isolamento do gateway, limite e formato do corpo, deduplicação e encaminhamento até SQLite com transporte HTTP local simulado. A entrega real da Callin continua pendente.
+
 ## Resultados observados
 
 Python 3.12.13 no Windows. A execução final de pytest terminou com **8 testes aprovados e 1 aviso**. O aviso informa que o cliente de testes Starlette está descontinuando a integração com httpx. A compatibilidade atual foi confirmada pela execução.
@@ -22,7 +26,7 @@ Os comandos usaram o Python da pasta .venv. O servidor foi iniciado em processo 
 
 Ainda falta vincular ferramentas e documentos ao agente na conta, configurar HTTPS acessível e verificar a origem da sessão. Testar chamadas autorizadas, confirmação verbal, comportamento diante de HTTP não 2xx, latência e transferência humana. A consulta autenticada à API Callin foi testada com timeout simulado e aguarda credencial para validação real.
 
-O webhook pós-chamada não está implementado. O painel deve confirmar o contrato e a autenticação disponíveis. Os cenários RG-01 a RG-13 exigem evidência de conversa para validar comportamento do modelo.
+O dashboard local e o receptor pós-chamada foram implementados. Consulte docs/dashboard-webhook.md para as verificações locais. O painel deve confirmar o formato de envio e a entrega real do webhook. Os cenários RG-01 a RG-13 exigem evidência de conversa para validar comportamento do modelo.
 
 ## Limites do laboratório
 

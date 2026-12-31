@@ -14,6 +14,7 @@ from .config import settings
 from .db import connection, initialize
 from .schemas import Confirm, Escalate, Incident, Prepare, ServiceQuery, TicketQuery
 from .security import admin_access, tool_access
+from .observability import router as observability_router
 
 logger = logging.getLogger("callsafe")
 
@@ -26,11 +27,15 @@ async def lifespan(app):
         or config.tool_api_key == config.admin_api_key
     ):
         raise RuntimeError("Configure duas credenciais distintas de pelo menos 24 caracteres.")
+    if config.webhook_token and (len(config.webhook_token) < 32 or config.webhook_token in
+                                 (config.tool_api_key, config.admin_api_key)):
+        raise RuntimeError("Configure WEBHOOK_TOKEN distinto e com pelo menos 32 caracteres.")
     initialize()
     yield
 
 
 app = FastAPI(title="CallSafe Desk Lab", lifespan=lifespan)
+app.include_router(observability_router)
 
 
 @app.exception_handler(RequestValidationError)
