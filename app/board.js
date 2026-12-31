@@ -8,6 +8,7 @@ const I18N = {
     envPill: 'Ambiente local seguro',
     sideNote: 'Console único de atendimento, triagem e operação.',
     sideVoice: 'Atendimento por voz →',
+    shortcuts: ["Consulte a saúde dos serviços, os chamados e os eventos de voz.", "Organize a fila e acompanhe cada chamado até a resolução.", "Sem responsável", "Veja quais chamados ainda precisam de alguém da equipe.", "Ver fila"],
     homeTabFlow: 'Como funciona',
     homeTabModules: 'Acesso rápido',
     allColsTab: 'Todas colunas',
@@ -79,6 +80,7 @@ const I18N = {
     envPill: 'Secure local environment',
     sideNote: 'Unified console for voice support, triage, and operations.',
     sideVoice: 'Voice support →',
+    shortcuts: ["Check service health, tickets and voice events.", "Organize the queue and track each ticket through resolution.", "Unassigned", "Find tickets that still need an owner.", "View queue"],
     homeTabFlow: 'How it works',
     homeTabModules: 'Quick access',
     allColsTab: 'All columns',
@@ -150,6 +152,7 @@ const I18N = {
     envPill: 'Ambiente locale sicuro',
     sideNote: 'Console unificata per supporto vocale, triage e operazioni.',
     sideVoice: 'Supporto vocale →',
+    shortcuts: ["Controlla servizi, ticket ed eventi vocali.", "Organizza la coda e segui ogni ticket fino alla risoluzione.", "Da assegnare", "Trova i ticket ancora in attesa di un operatore.", "Vedi coda"],
     homeTabFlow: 'Come funziona',
     homeTabModules: 'Accesso rapido',
     allColsTab: 'Tutte le colonne',
@@ -265,6 +268,7 @@ function applyCommonTranslations() {
   updateLinkLangParams();
 }
 
+let applyKanbanTranslations;
 let applyHomeTranslations = () => {
   const dict = t();
   const setById = (id, text) => {
@@ -298,7 +302,13 @@ let applyHomeTranslations = () => {
     const h3 = card.querySelector('h3');
     const p = card.querySelector('p');
     if (h3) h3.textContent = title;
-    if (p && step !== '03') p.textContent = desc;
+    if (!p) return;
+    if (step !== '03') { p.textContent = desc; return; }
+    const [board, monitor] = p.querySelectorAll('a');
+    const [intro, join, end] = desc.split(/Kanban|Monitoramento|Monitoring|Monitoraggio/);
+    monitor.textContent = dict.navDashboard;
+    p.replaceChildren(intro, board, join, monitor, end);
+    updateLinkLangParams();
   });
 };
 
@@ -328,7 +338,7 @@ if (!el('columns')) {
   if (homeGrid) {
     const tabBar = document.createElement('div');
     tabBar.className = 'tab-bar';
-    tabBar.setAttribute('role', 'tablist');
+    tabBar.setAttribute('role', 'group');
 
     const flowBtn = document.createElement('button');
     flowBtn.type = 'button';
@@ -342,6 +352,8 @@ if (!el('columns')) {
     modBtn.dataset.homeTab = 'modules';
     modBtn.textContent = t().homeTabModules;
 
+    flowBtn.setAttribute('aria-pressed', 'true');
+    modBtn.setAttribute('aria-pressed', 'false');
     tabBar.append(flowBtn, modBtn);
     homeGrid.parentNode.insertBefore(tabBar, homeGrid);
 
@@ -350,11 +362,11 @@ if (!el('columns')) {
     const buildModules = () => {
       const dict = t();
       const defs = [
-        { href: '/dashboard', title: dict.navDashboard, desc: dict.homeSubtitle, link: dict.viewMonitor + ' →' },
-        { href: '/kanban', title: dict.navKanban, desc: dict.kanbanSubtitle, link: dict.openKanban + ' →' },
-        { href: '/kanban?unassigned=1', title: dict.unassignedOnly, desc: dict.step3Desc, link: dict.openKanban + ' →' },
+        { href: '/dashboard', title: dict.navDashboard, desc: dict.shortcuts[0], link: dict.viewMonitor + ' →' },
+        { href: '/kanban', title: dict.navKanban, desc: dict.shortcuts[1], link: dict.openKanban + ' →' },
+        { href: '/kanban?unassigned=1', title: dict.shortcuts[2], desc: dict.shortcuts[3], link: dict.shortcuts[4] + ' →' },
       ];
-      return defs.map(d => {
+      return defs.map((d, i) => {
         const a = document.createElement('a');
         a.className = 'action-card tab-panel';
         a.href = d.href;
@@ -365,13 +377,22 @@ if (!el('columns')) {
         const span = document.createElement('span');
         span.className = 'action-link';
         span.textContent = d.link;
-        a.append(h3, p, span);
+        const icon = document.querySelector(i === 1 ? '[data-nav="kanban"] svg' : '[data-nav="dashboard"] svg').cloneNode(true);
+        if (i === 2) {
+          const path = document.createElementNS(icon.namespaceURI, 'path');
+          path.setAttribute('d', 'M2 4h16M2 10h10M2 16h6M16 9v8m-4-4h8');
+          icon.replaceChildren(path);
+        }
+        a.append(icon, h3, p, span);
         return a;
       });
     };
 
     const switchHomeTab = target => {
+      if (homeTab === target) return;
       homeTab = target;
+      flowBtn.setAttribute('aria-pressed', String(target === 'flow'));
+      modBtn.setAttribute('aria-pressed', String(target === 'modules'));
       flowBtn.classList.toggle('is-active', target === 'flow');
       modBtn.classList.toggle('is-active', target === 'modules');
       if (target === 'flow') {
@@ -439,7 +460,7 @@ if (!el('columns')) {
     msg.className = stateClass;
   }
 
-  function applyKanbanTranslations() {
+  applyKanbanTranslations = () => {
     const dict = t();
     if (el('kanban-eyebrow')) el('kanban-eyebrow').textContent = dict.kanbanEyebrow;
     if (el('kanban-title')) el('kanban-title').textContent = dict.kanbanTitle;
@@ -523,10 +544,15 @@ if (!el('columns')) {
   function run(action) {
     return async event => {
       event.preventDefault();
+      const control = event.currentTarget;
+      if (control.ariaBusy === 'true') return;
+      control.ariaBusy = 'true';
       try {
         await action();
       } catch (error) {
         setStatus(error.message || 'Erro', 'is-error');
+      } finally {
+        control.ariaBusy = 'false';
       }
     };
   }
@@ -625,11 +651,16 @@ if (!el('columns')) {
             button.textContent = dict.moving;
             setStatus(dict.updating + ' ' + ticket.protocol + '…', 'is-loading');
 
-            await api('/team/tickets/' + encodeURIComponent(ticket.protocol), {
-              previous: currentStatus,
-              status: nextStatus,
-            });
-
+            const session = token;
+            try {
+              await api('/team/tickets/' + encodeURIComponent(ticket.protocol), {
+                previous: currentStatus, status: nextStatus,
+              });
+            } catch (error) {
+              if (session === token) renderColumns();
+              throw error;
+            }
+            if (session !== token) return;
             ticket.status = nextStatus;
             if (isClaim) ticket.owner = user;
             const now = new Date().toLocaleTimeString();
@@ -640,7 +671,7 @@ if (!el('columns')) {
             renderColumns();
             setStatus(ticket.protocol + ' ' + dict.movedTo + ' ' + dict.states[nextStatus] + '.', 'is-success');
 
-            refresh(true).catch(() => {});
+            await refresh(true);
           })
         );
         actions.append(button);
@@ -672,6 +703,7 @@ if (!el('columns')) {
       btn.addEventListener('click', () => {
         activeBoardTab = key;
         renderColumns();
+        boardTabs.querySelector('[aria-selected="true"]')?.focus({ preventScroll: true });
       });
       frag.append(btn);
     });
