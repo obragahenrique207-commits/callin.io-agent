@@ -1,26 +1,35 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CallSafe Desk | Monitoramento</title>
-  <link rel="stylesheet" href="/dashboard/assets/style.css">
-  <script src="/dashboard/assets/app.js" defer></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CallSafe Desk | Monitoramento</title>
+<link rel="stylesheet" href="/dashboard/assets/style.css">
+<script src="/dashboard/assets/app.js" defer></script>
 </head>
 <body>
-  <main>
-    <header><p class="eyebrow">CALLSAFE DESK · LABORATÓRIO</p><h1>Monitoramento</h1>
-      <p>Visão administrativa local de serviços, chamados e eventos.</p></header>
-    <form id="login"><label for="key">Chave administrativa</label>
-      <input id="key" type="password" autocomplete="off" required>
-      <button type="submit">Consultar</button><button id="lock" type="button">Limpar sessão</button></form>
-    <p id="message" role="status">Informe a ADMIN_API_KEY para consultar os dados.</p>
-    <section id="data" hidden>
-      <h2>Indicadores</h2><div id="counts" class="cards"></div>
-      <h2>Serviços</h2><div id="services" class="table"></div>
-      <h2>Últimos 50 chamados</h2><div id="tickets" class="table"></div>
-      <h2>Últimos 50 eventos pós-chamada</h2><div id="events" class="table"></div>
-    </section>
-  </main>
+<div class="shell">
+<aside class="sidebar">
+<div class="brand"><span class="mark">C</span><div>CallSafe Desk<small>Console de operações</small></div></div>
+<div class="navlabel">ÁREA DE TRABALHO</div>
+<nav aria-label="Navegação"><a href="#overview" class="active">Visão geral</a><a href="#services-section">Serviços</a><a href="#tickets-section">Chamados</a><a href="#events-section">Eventos</a></nav>
+<div class="sidefoot"><span class="dot"></span> Ambiente local</div>
+</aside>
+<main id="overview">
+<header><div class="eyebrow">OPERAÇÕES / MONITORAMENTO</div><h1>Visão geral</h1><p>Serviços, chamados e eventos do laboratório.</p></header>
+<section class="access">
+<div><h2>Acesso administrativo</h2><p>Informe a chave local para consultar os dados.</p></div>
+<form id="login"><label for="key">Chave administrativa</label>
+<div class="controls"><input id="key" type="password" autocomplete="off" required placeholder="Insira a chave"><button type="submit">Consultar</button><button id="lock" type="button" class="secondary">Limpar</button></div></form>
+</section>
+<p id="message" role="status">Aguardando autenticação.</p>
+<section id="data" hidden>
+<h2>Indicadores</h2><div id="counts" class="cards"></div>
+<section id="services-section" class="panel"><h2>Serviços</h2><div id="services" class="table"></div></section>
+<section id="tickets-section" class="panel"><h2>Chamados recentes</h2><div id="tickets" class="table"></div></section>
+<section id="events-section" class="panel"><h2>Eventos pós-chamada</h2><div id="events" class="table"></div></section>
+</section>
+</main>
+</div>
 </body>
 </html>
