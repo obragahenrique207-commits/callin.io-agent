@@ -25,6 +25,8 @@ Edite .env e preencha TOOL_API_KEY e ADMIN_API_KEY com valores aleatórios disti
 
 Abra http://127.0.0.1:8000/docs para explorar a API. GET /health verifica o processo e GET /ready consulta o banco.
 
+O dashboard local está em http://127.0.0.1:8000/dashboard. Informe a ADMIN_API_KEY na página para consultar os indicadores. A chave permanece na memória da página e pode ser limpa pelo botão de sessão. Para configurar o webhook pós-chamada, consulte docs/dashboard-webhook.md.
+
 ## Verificar
 
 ```powershell

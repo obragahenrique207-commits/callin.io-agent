@@ -8,6 +8,7 @@ class Settings(BaseSettings):
     database_path: str = "data/callsafe.db"
     tool_api_key: str = ""
     admin_api_key: str = ""
+    webhook_token: str = ""
     callin_api_key: str = ""
     callin_base_url: str = "https://api.callin.io/api"
     callin_agent_id: str = ""

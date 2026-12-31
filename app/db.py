@@ -33,6 +33,7 @@ CREATE TABLE IF NOT EXISTS webhook_events (
  id TEXT PRIMARY KEY, type TEXT NOT NULL, received_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
  state TEXT NOT NULL
 );
+CREATE INDEX IF NOT EXISTS webhook_received_at ON webhook_events(received_at);
 """
 
 

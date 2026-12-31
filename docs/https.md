@@ -1,6 +1,6 @@
 # Exposição de ferramentas por HTTPS
 
-Execute o backend em 127.0.0.1:8000 e o gateway em 127.0.0.1:8001. O gateway aceita apenas POST nas seis rotas de ferramentas e exige TOOL_API_KEY. Rotas administrativas, documentação e OpenAPI ficam acessíveis apenas no backend local.
+Execute o backend em 127.0.0.1:8000 e o gateway em 127.0.0.1:8001. O gateway aceita POST nas seis rotas de ferramentas com TOOL_API_KEY e, quando configurado, no caminho secreto do webhook descrito em docs/dashboard-webhook.md. Rotas administrativas, dashboard, documentação e OpenAPI ficam acessíveis apenas no backend local.
 
 Em dois terminais PowerShell na pasta do projeto
 
