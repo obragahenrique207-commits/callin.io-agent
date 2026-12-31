@@ -40,3 +40,15 @@ Resultado observado no repositório após a alteração: 14 testes aprovados em 
 - Dados administrativos públicos — HTTP 405
 
 Backend e gateway reiniciados/iniciados em loopback. Consulta com dados do catálogo fictício. Verificação HTTP independente de chamada telefônica. Resultado global: aprovado .
+
+## Teste de webhook pelo túnel · 2026-12-31T00:30:31+00:00
+
+Evento sintético com identificador aleatório, enviado duas vezes por HTTPS. Token omitido.
+
+- Primeira resposta (HTTP, duplicate) — (200, False)
+- Segunda resposta — (200, True)
+- Dashboard local autenticado, contagem de eventos antes — 0
+- Contagem depois — 1
+- Resultado — aprovado, um registro adicional.
+
+A contagem foi consultada pela API que alimenta o dashboard. A entrega real pela Callin permanece pendente.
