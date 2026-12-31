@@ -9,7 +9,7 @@ Em dois terminais PowerShell na pasta do projeto
 ```
 
 ```powershell
-.\.venv\Scripts\python.exe -m uvicorn app.gateway:app --host 127.0.0.1 --port 8001 --no-access-log
+.\.venv\Scripts\python.exe -m uvicorn app.gateway:app --host 127.0.0.1 --port 8001 --no-access-log --no-proxy-headers --limit-concurrency 64
 ```
 
 Com cloudflared instalado, abra um terceiro terminal

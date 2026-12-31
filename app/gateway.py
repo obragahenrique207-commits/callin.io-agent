@@ -8,7 +8,7 @@ from fastapi.responses import JSONResponse, Response
 from .config import settings
 from .webhook import read_event_body, token_matches
 
-app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+app = FastAPI(redirect_slashes=False, docs_url=None, redoc_url=None, openapi_url=None)
 ALLOWED = {
     "/api/v1/tools/check-service",
     "/api/v1/tools/classify-incident",
@@ -57,15 +57,19 @@ async def forward(path: str, request: Request):
         return JSONResponse({"error": "not_found"}, status_code=404)
     authorization = request.headers.get("authorization", "")
     key = settings().tool_api_key
-    if not key or not hmac.compare_digest(authorization.encode(), ("Bearer " + key).encode()):
+    if len(key) < 24 or key in (settings().admin_api_key, settings().webhook_token):
+        return JSONResponse({"error": "tool_configuration_invalid"}, status_code=503)
+    if not hmac.compare_digest(authorization.encode(), ("Bearer " + key).encode()):
         return JSONResponse({"error": "unauthorized"}, status_code=401)
     if not within_rate_limit():
         return JSONResponse({"error": "rate_limited"}, status_code=429)
+    if request.headers.get("content-type", "").partition(";")[0].strip().lower() != "application/json":
+        return JSONResponse({"error": "json_required"}, status_code=415)
     body = bytearray()
     async for chunk in request.stream():
-        body.extend(chunk)
-        if len(body) > 8192:
+        if len(body) + len(chunk) > 8192:
             return JSONResponse({"error": "payload_too_large"}, status_code=413)
+        body.extend(chunk)
     try:
         async with httpx.AsyncClient(timeout=7, follow_redirects=False, trust_env=False) as client:
             result = await client.post(

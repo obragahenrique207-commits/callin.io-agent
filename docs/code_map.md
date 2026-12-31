@@ -87,3 +87,7 @@ Os imports carregam as dependências. Os decoradores de rota associam métodos H
 ## Dashboard e webhook
 
 Consulte [mapa-dashboard-webhook.md](mapa-dashboard-webhook.md) para a explicação das linhas novas, da interface e dos testes.
+
+## Atualização do gateway
+
+Consulte o [mapa da revisão de segurança](revisao-tunel.md).

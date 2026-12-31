@@ -17,9 +17,9 @@ async def read_event_body(request: Request) -> bytes:
         raise HTTPException(415, "Envie application/json")
     body = bytearray()
     async for chunk in request.stream():
-        body.extend(chunk)
-        if len(body) > MAX_EVENT_BYTES:
+        if len(body) + len(chunk) > MAX_EVENT_BYTES:
             raise HTTPException(413, "Evento muito grande")
+        body.extend(chunk)
     return bytes(body)
 
 
