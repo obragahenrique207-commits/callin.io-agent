@@ -2,6 +2,7 @@ const byId = id => document.getElementById(id);
 
 let controller = null;
 let latestData = null;
+let searchTimer = null;
 
 const SERVICE_STATUS = {
   operational: { label: 'Operacional', cls: 'badge-ok', dot: true },
@@ -42,12 +43,10 @@ const DATE_FORMAT = new Intl.DateTimeFormat('pt-BR', {
 
 function formatTimestamp(raw) {
   if (!raw) return '—';
-  const normalized = String(raw).includes('T')
-    ? String(raw)
-    : String(raw).replace(' ', 'T') + 'Z';
+  const text = String(raw);
+  const normalized = text.includes('T') ? text : text.replace(' ', 'T') + 'Z';
   const parsed = new Date(normalized);
-  if (Number.isNaN(parsed.getTime())) return String(raw);
-  return DATE_FORMAT.format(parsed);
+  return Number.isNaN(parsed.getTime()) ? text : DATE_FORMAT.format(parsed);
 }
 
 function createBadge(text, cls, withDot = false) {
@@ -73,17 +72,24 @@ function setSessionState(unlocked) {
   const badge = byId('session-badge');
   const refreshBtn = byId('refresh-btn');
   const lastUpdated = byId('last-updated');
+  const lockedGuide = byId('locked-guide');
+  const accessCard = byId('access-card');
+
   if (unlocked) {
     badge.textContent = 'Sessão ativa';
     badge.className = 'session-badge is-unlocked';
     refreshBtn.hidden = false;
     lastUpdated.hidden = false;
+    if (lockedGuide) lockedGuide.hidden = true;
+    if (accessCard) accessCard.classList.add('is-compact');
   } else {
     badge.textContent = 'Sessão bloqueada';
     badge.className = 'session-badge is-locked';
     refreshBtn.hidden = true;
     lastUpdated.hidden = true;
     lastUpdated.textContent = '';
+    if (lockedGuide) lockedGuide.hidden = false;
+    if (accessCard) accessCard.classList.remove('is-compact');
   }
 }
 
@@ -124,8 +130,9 @@ function renderTable(targetId, rows, columns, emptyTitle, emptyDesc) {
     headRow.append(th);
   });
   const body = table.createTBody();
+  const frag = document.createDocumentFragment();
   rows.forEach(row => {
-    const tr = body.insertRow();
+    const tr = document.createElement('tr');
     columns.forEach(col => {
       const td = tr.insertCell();
       if (col.className) td.className = col.className;
@@ -143,7 +150,9 @@ function renderTable(targetId, rows, columns, emptyTitle, emptyDesc) {
         td.title = String(row[col.titleKey]);
       }
     });
+    frag.append(tr);
   });
+  body.append(frag);
   root.append(table);
 }
 
@@ -159,7 +168,7 @@ function updateCountPill(id, visibleCount, totalCount) {
 
 function renderCounts(counts) {
   const root = byId('counts');
-  root.replaceChildren();
+  const frag = document.createDocumentFragment();
   const defs = [
     { key: 'tickets', label: 'Chamados', meta: 'Protocolos registrados', cls: 'is-accent' },
     { key: 'webhook_events', label: 'Eventos pós-chamada', meta: 'Webhooks recebidos', cls: '' },
@@ -183,8 +192,9 @@ function renderCounts(counts) {
     meta.className = 'card-meta';
     meta.textContent = def.meta;
     card.append(label, value, meta);
-    root.append(card);
+    frag.append(card);
   });
+  root.replaceChildren(frag);
 }
 
 function renderServices(services) {
@@ -434,12 +444,16 @@ byId('refresh-btn').addEventListener('click', () => {
 byId('toggle-key').addEventListener('click', () => {
   const input = byId('key');
   const btn = byId('toggle-key');
-  const isPassword = input.type === 'password';
-  input.type = isPassword ? 'text' : 'password';
-  btn.setAttribute('aria-label', isPassword ? 'Ocultar chave' : 'Mostrar chave');
+  const show = input.type === 'password';
+  input.type = show ? 'text' : 'password';
+  btn.setAttribute('aria-label', show ? 'Ocultar chave' : 'Mostrar chave');
+  btn.setAttribute('aria-pressed', String(show));
 });
 
-byId('ticket-search').addEventListener('input', renderTickets);
+byId('ticket-search').addEventListener('input', () => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(renderTickets, 120);
+});
 byId('ticket-priority').addEventListener('change', renderTickets);
 byId('event-state').addEventListener('change', renderEvents);
 

@@ -35,6 +35,8 @@ async def lifespan(app):
 
 
 app = FastAPI(title="CallSafe Desk Lab", lifespan=lifespan)
+from .team import router as team_router
+app.include_router(team_router)
 app.include_router(observability_router)
 
 

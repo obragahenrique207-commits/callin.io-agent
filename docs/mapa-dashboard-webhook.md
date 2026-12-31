@@ -16,3 +16,7 @@
 ## Testes
 
 - `tests/test_observability.py:1–23` prepara banco temporário e credenciais fictícias. `26–38` verifica acesso e isolamento. `41–53` verifica autenticação, privacidade e duplicação. `56–65` verifica entradas inválidas e alternativa de identidade. `68–91` verifica encaminhamento. `94–106` percorre gateway e API com transporte local e confere persistência.
+
+## Atualização visual posterior
+
+Para as linhas atuais dos arquivos de interface, consulte [mapa-visual-dashboard.md](mapa-visual-dashboard.md).

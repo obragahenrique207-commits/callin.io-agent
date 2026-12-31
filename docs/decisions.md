@@ -13,3 +13,7 @@
 ## Evidências e avaliação
 
 A concorrência foi verificada em teste local. A demonstração de confiabilidade em chamadas reais depende da conta Callin. O fluxo de confirmação e a resposta a falhas podem ser apresentados nos critérios de confiabilidade e qualidade técnica após validação telefônica.
+
+## Interface do dashboard
+
+A interface usa recursos nativos locais e filtros sobre os dados recebidos. A autenticação mantém Bearer. Consulte mudanca-visual-dashboard.md para limites e recuperação.

@@ -4,6 +4,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    agent_phone: str = ""
     app_env: str = "development"
     database_path: str = "data/callsafe.db"
     tool_api_key: str = ""

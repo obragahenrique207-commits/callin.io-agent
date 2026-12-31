@@ -53,3 +53,11 @@ Consulte docs/ENTREGA.md, docs/DECLARACAO-IA.md, docs/apresentacao.md e docs/rot
 ### Declaração de trabalho prévio e IA
 
 Antes do início oficial, o CallSafe Desk já incluía API FastAPI, triagem, catálogo e banco SQLite, confirmação de chamados, autenticação, gateway, dashboard, webhook, testes, prompts e documentação. O desenvolvimento e a preparação desses materiais tiveram auxílio do Codex, uma ferramenta de IA generativa. Foram realizados testes locais e verificações HTTPS sintéticas. Consulte docs/DECLARACAO-IA.md para o texto do formulário e o inventário, e docs/revisao-tunel.md para as evidências. A equipe registrará separadamente as contribuições realizadas nas 48 horas oficiais e o uso de IA nesse período.
+
+### Dashboard atualizado
+
+Abra http://127.0.0.1:8000/dashboard após iniciar a API. Consulte [operação](docs/dashboard-webhook.md), [decisões e falhas](docs/mudanca-visual-dashboard.md) e [mapa do frontend](docs/mapa-visual-dashboard.md).
+
+## Início e equipe
+
+Abra http://127.0.0.1:8000/ para acessar o discador e /kanban para assumir chamados. Consulte [cadastro, telefone e operação](docs/kanban.md).
