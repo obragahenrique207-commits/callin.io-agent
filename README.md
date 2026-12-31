@@ -49,3 +49,7 @@ O laboratório exige revisão antes de exposição pública. Consulte docs/archi
 ## Entrega do hackathon
 
 Consulte docs/ENTREGA.md, docs/DECLARACAO-IA.md, docs/apresentacao.md e docs/roteiro-video.md. A demonstração real e o vídeo aguardam validação na Callin.
+
+### Declaração de trabalho prévio e IA
+
+Antes do início oficial, o CallSafe Desk já incluía API FastAPI, triagem, catálogo e banco SQLite, confirmação de chamados, autenticação, gateway, dashboard, webhook, testes, prompts e documentação. O desenvolvimento e a preparação desses materiais tiveram auxílio do Codex, uma ferramenta de IA generativa. Foram realizados testes locais e verificações HTTPS sintéticas. Consulte docs/DECLARACAO-IA.md para o texto do formulário e o inventário, e docs/revisao-tunel.md para as evidências. A equipe registrará separadamente as contribuições realizadas nas 48 horas oficiais e o uso de IA nesse período.
